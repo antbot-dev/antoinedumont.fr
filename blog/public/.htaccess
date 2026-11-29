@@ -1,0 +1,5 @@
+# OVH (Apache) settings for /blog/
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+AddType "application/rss+xml; charset=utf-8" .xml
+ErrorDocument 404 /blog/404.html

@@ -1,0 +1,72 @@
+---
+import '../styles/blog.css';
+import { SITE, url } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: object[];
+}
+const { title, description, lang = 'en', ogType = 'website', jsonLd = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.origin).toString();
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="author" content={SITE.author.name} />
+    <meta name="theme-color" content="#f3ede2" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={SITE.ogImage} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={SITE.ogImage} />
+
+    <link rel="alternate" type="application/rss+xml" title={SITE.blogTitle} href={url('rss.xml')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2f9c'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-family='Arial, sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3EAD%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="mark" href="/">Antoine <i>Dumont</i></a>
+        <nav aria-label="Blog">
+          <a href={url()}>Blog</a>
+          <a href={url('rss.xml')}>RSS</a>
+          <a class="pill" href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>© {new Date().getFullYear()} {SITE.name} · <a href="/">antoinedumont.fr</a> · <a href={url('llms.txt')}>llms.txt</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

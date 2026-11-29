@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
+import { SITE, url, formatDate } from '../lib/site';
+
+const posts = await getPosts();
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: SITE.blogTitle,
+    description: SITE.description,
+    url: url(),
+    inLanguage: ['en', 'fr'],
+    author: { '@type': 'Person', name: SITE.author.name, url: SITE.author.url },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: url(`${p.id}/`),
+      datePublished: p.data.pubDate.toISOString(),
+    })),
+  },
+];
+---
+<Base title={SITE.blogTitle} description={SITE.description} jsonLd={jsonLd}>
+  <p class="kicker">Blog</p>
+  <h1>Applied AI for marketing &amp; GTM</h1>
+  <p class="intro">{SITE.description}</p>
+  {posts.length === 0 ? (
+    <p class="empty">First articles are on their way. Follow along via <a href={url('rss.xml')}>RSS</a>.</p>
+  ) : (
+    <ul class="posts">
+      {posts.map((p) => (
+        <li lang={p.data.lang}>
+          <p class="meta"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate, p.data.lang)}</time></p>
+          <h2><a href={url(`${p.id}/`)}>{p.data.title}</a></h2>
+          <p>{p.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>
