@@ -264,12 +264,16 @@ const cover = $("cover");
 const inside = $("inside");
 const album = $("album");
 const parcels = $("presents");
-/* Each recipient is AES-GCM encrypted with a key derived from that player's code (PBKDF2-SHA256, 600000 rounds).
-   Only the right code opens it; nothing readable is left in the page. */
-const SEALED={"Antoine":{"s":"FVkXgpSn00WDJaOr4obrLQ==","i":"9KCqw4bZeBxx0lV3","x":"ipj/Z31FnmX12rbr5fRznPn6sqTux+HfpScfdQ=="},"Jules":{"s":"silWc5OqJ7/LJjrYbBYS+A==","i":"wgCmYqBoxb5IKCgC","x":"aICTd2s3ClRmNsLHuZJ2CZsL3L8AtDtOGdo94w=="},"Élise":{"s":"BdB4nt8nN45Brsr7t/MMfA==","i":"lmxnLnG54yrkoTe6","x":"B1osmvL6wtPieR/D/bYi61HRqBWbRkalhpBdJQ=="},"Marie":{"s":"Y8KWG/n4UJ2rIwNcZ3l+wQ==","i":"YZIea5ZvTFBh+ilu","x":"9y4pY132YNaOCGcFqLNmWp3Sw+NhMbOst1tJiQ=="},"Pierre":{"s":"sxyPgxPMu6PPl4v5ooKYdA==","i":"wG62KtVU5gWnsffs","x":"e3tV2p5jAcx9xuNnS86kvKfbROn+tGhW2JxUKaM="}};
-async function unseal(name,code){const u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),b=SEALED[name],te=new TextEncoder();
+/* Each recipient is AES-GCM encrypted with a key derived from that player's code (PBKDF2-SHA256).
+   A family game: light enough for the admin page to list the codes. Codes changed in the admin page come from the API (seals). */
+const API = "/api/secret-santa.php";
+const SEALED={"Antoine":{"s":"2e4D13uEZSAu+Mh4ZsLJwg==","i":"v7kNNvuLMEZoaHfL","x":"pEDECKMokh7VcdTVOIGdCSProW8K1GWxqT8//A==","it":50},"Jules":{"s":"SdZgMIQnRwpcJ4/2aEdDdw==","i":"iH2Gf6w2WLL18LLL","x":"gZk8b6LC5eOZ/Bh4hM6KME0Sxqrm9L+PcS8qsA==","it":50},"Élise":{"s":"2KUeYN5azOVFVCY56fgJ8A==","i":"jlvLzSLGKcYHclxr","x":"qbgCYvOTmWV1EN2VbrVnh5UuPR/YNoIKGOz41Q==","it":50},"Marie":{"s":"94K07AM/BcNnX9bPZURrYw==","i":"4SaoLRDY6pJVu5wy","x":"fyO1f2P9klwbGroT5ru2wuiHUjfQdbQKddLx7w==","it":50},"Pierre":{"s":"sTUKkvH/AUEzdPhBF/R+0w==","i":"7NeSm6gziZ3GeLz6","x":"H93ZI8FVmHJj3dK/Z7ilhALAEMidgAo4IIfDLzk=","it":50}};
+let SEALS={},sealsTried=false;
+async function loadSeals(){try{const r=await fetch(API,{cache:"no-store"});if(r.ok){const d=await r.json();if(d&&typeof d.seals==="object"&&d.seals)SEALS=d.seals}}catch{}sealsTried=true}
+async function unseal(name,code){if(!sealsTried)await Promise.race([loadSeals(),new Promise(r=>setTimeout(r,4000))]);
+  const u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),b=SEALS[name]||SEALED[name],te=new TextEncoder();
   const base=await crypto.subtle.importKey("raw",te.encode(code+"|"+name),"PBKDF2",false,["deriveKey"]);
-  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:u(b.s),iterations:600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:u(b.s),iterations:b.it||600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
   try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u(b.i)},key,u(b.x))).trim()}catch{return null}}
 let lastControl = null;
 let openingGift = false;
@@ -554,7 +558,7 @@ function confetti(){if(reduce)return;const f=$("fx"),c=f.getContext("2d"),w=f.wi
 
 /* ---------- leaderboard (antoinedumont.fr API, falls back to this device) ---------- */
 // The server only ever gets: first name, event type (code_ok / revealed), the total time. Never a code or a recipient.
-const API = "/api/secret-santa.php";
+
 const scoreKey = "secret-santa-jules-annecy.scores.v1";
 const pendKey = "secret-santa-jules-annecy.pending.v1";
 function localScores() {
@@ -588,7 +592,7 @@ async function saveScore(){if(isTest || !N.includes(who))return;
   scores={...localScores()};
   if(!scores[who]){scores[who]=ms;try {localStorage.setItem(scoreKey,JSON.stringify(scores))} catch {}}
   send({action:"score",name:who,ms:scores[who]});}
-flush();
+flush();loadSeals();
 
 }
 {

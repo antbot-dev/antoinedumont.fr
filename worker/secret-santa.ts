@@ -19,6 +19,8 @@ const PER_MINUTE = 60; // requests per IP (julesdumont.lol players all arrive th
 export const SANTA_END = Date.UTC(2026, 11, 31, 22, 0, 0);
 
 type Row = { at: string; ms?: number };
+/** A player's recipient sealed in the admin page with a new code (AES-GCM, PBKDF2 key). Never the code itself. */
+export type Seal = { s: string; i: string; x: string; it: number };
 type Player = { name: string; code_ok_at: string | null; revealed_at: string | null; ms: number | null };
 type Result = { status: number; body: unknown };
 
@@ -41,8 +43,13 @@ export class SecretSanta extends DurableObject {
     return n > PER_MINUTE;
   }
 
-  async state(): Promise<{ players: Player[]; updated_at: string | null }> {
+  async state(): Promise<{ players: Player[]; updated_at: string | null; seals: Record<string, Seal> }> {
     const rows = await this.ctx.storage.list<Row>();
+    const seals: Record<string, Seal> = {};
+    for (const name of PLAYERS) {
+      const seal = rows.get('seal|' + name) as unknown as Seal | undefined;
+      if (seal) seals[name] = seal;
+    }
     let updated: string | null = null;
     const players = PLAYERS.map((name) => {
       const get = (type: string) => rows.get(name + '|' + type) ?? null;
@@ -54,7 +61,7 @@ export class SecretSanta extends DurableObject {
         ms: get('score')?.ms ?? null,
       };
     });
-    return { players, updated_at: updated };
+    return { players, updated_at: updated, seals };
   }
 
   /** Records name+type once. Returns false when it was already there (nothing changes then). */
@@ -67,9 +74,18 @@ export class SecretSanta extends DurableObject {
     return true;
   }
 
-  /** Whole game, or one player's rows only (a test by mistake, a replay). */
+  /** Antoine changed this player's code in the admin page: the page then opens this box instead of its built-in one. */
+  async setSeal(name: string, seal: Seal): Promise<void> {
+    await this.ctx.storage.put('seal|' + name, seal);
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(SANTA_END);
+  }
+
+  /** Whole game, or one player's rows only (a test by mistake, a replay). Changed codes are kept. */
   async reset(name?: string): Promise<void> {
-    if (name === undefined) await this.ctx.storage.deleteAll();
+    if (name === undefined) {
+      const keys = [...(await this.ctx.storage.list()).keys()].filter((k) => !k.startsWith('seal|'));
+      if (keys.length) await this.ctx.storage.delete(keys);
+    }
     else await this.ctx.storage.delete(['code_ok', 'revealed', 'score'].map((t) => name + '|' + t));
   }
 
@@ -130,12 +146,21 @@ export async function secretSanta(req: Request, env: SantaEnv, originOk: () => b
 
   // Antoine's admin actions (check = log in on /secret-santa/admin/, reset = all or one player):
   // token first, so curl works without an Origin header.
-  if (body.action === 'reset' || body.action === 'check') {
+  if (body.action === 'reset' || body.action === 'check' || body.action === 'seal') {
     const token = (env.SECRET_SANTA_ADMIN_TOKEN ?? '').trim();
     const auth = req.headers.get('Authorization') ?? '';
     const given = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     if (token === '' || given === '' || !(await sameSecret(given, token))) return { status: 401, body: { ok: false, error: 'auth' } };
     if (body.action === 'check') return { status: 200, body: { ok: true } };
+    if (body.action === 'seal') {
+      const one = typeof body.name === 'string' ? body.name.normalize('NFC') : '';
+      const b = body as { s?: unknown; i?: unknown; x?: unknown; it?: unknown };
+      const b64 = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max && /^[A-Za-z0-9+/=]+$/.test(v);
+      if (!PLAYERS.includes(one) || !b64(b.s, 48) || !b64(b.i, 32) || !b64(b.x, 96) || typeof b.it !== 'number' || !Number.isInteger(b.it) || b.it < 1 || b.it > 1_000_000)
+        return { status: 400, body: { ok: false, error: 'bad' } };
+      await stub.setSeal(one, { s: b.s as string, i: b.i as string, x: b.x as string, it: b.it });
+      return { status: 200, body: { ok: true } };
+    }
     if (body.name === undefined) await stub.reset();
     else {
       const one = typeof body.name === 'string' ? body.name.normalize('NFC') : '';

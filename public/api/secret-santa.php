@@ -103,7 +103,9 @@ if ($method === 'GET') {
             'ms' => $get('score')['ms'] ?? null,
         ];
     }
-    out(200, ['players' => $players, 'updated_at' => $updated]);
+    $seals = [];
+    foreach (PLAYERS as $name) if (is_array($rows["seal|$name"] ?? null)) $seals[$name] = $rows["seal|$name"];
+    out(200, ['players' => $players, 'updated_at' => $updated, 'seals' => (object) $seals]);
 }
 if ($method !== 'POST') out(405, ['ok' => false, 'error' => 'method']);
 
@@ -116,7 +118,7 @@ if (!is_array($in) || array_is_list($in) && $in !== []) out(400, ['ok' => false,
 
 // Antoine's admin actions (check = log in on /secret-santa/admin/, reset = all or one player):
 // token first, so curl works without an Origin header.
-if (in_array($in['action'] ?? null, ['reset', 'check'], true)) {
+if (in_array($in['action'] ?? null, ['reset', 'check', 'seal'], true)) {
     $tokenFile = __DIR__ . '/.htsecretsanta_token';
     $token = is_readable($tokenFile) ? trim((string) file_get_contents($tokenFile)) : '';
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
@@ -125,9 +127,18 @@ if (in_array($in['action'] ?? null, ['reset', 'check'], true)) {
     if ($in['action'] === 'check') out(200, ['ok' => true]);
     $one = $in['name'] ?? null;
     if ($one !== null && (!is_string($one) || !in_array($one, PLAYERS, true))) out(400, ['ok' => false, 'error' => 'bad']);
+    if ($in['action'] === 'seal') {
+        // Antoine changed this player's code in the admin page: store the sealed recipient (never the code).
+        $b64 = static fn($v, int $max) => is_string($v) && $v !== '' && strlen($v) <= $max && preg_match('~^[A-Za-z0-9+/=]+$~', $v);
+        $it = $in['it'] ?? null;
+        if ($one === null || !$b64($in['s'] ?? null, 48) || !$b64($in['i'] ?? null, 32) || !$b64($in['x'] ?? null, 96) || !is_int($it) || $it < 1 || $it > 1000000) out(400, ['ok' => false, 'error' => 'bad']);
+        [$fh, $rows] = open_rows($file, LOCK_EX);
+        $rows["seal|$one"] = ['s' => $in['s'], 'i' => $in['i'], 'x' => $in['x'], 'it' => $it];
+    } else {
     [$fh, $rows] = open_rows($file, LOCK_EX);
-    if ($one === null) $rows = [];
+    if ($one === null) $rows = array_filter($rows, static fn($k) => strpos((string) $k, 'seal|') === 0, ARRAY_FILTER_USE_KEY);
     else foreach (['code_ok', 'revealed', 'score'] as $t) unset($rows["$one|$t"]);
+    }
     ftruncate($fh, 0);
     rewind($fh);
     if ($rows !== []) fwrite($fh, json_encode($rows, JSON_UNESCAPED_UNICODE));

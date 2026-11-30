@@ -24,6 +24,9 @@
   th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
   th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);font-weight:600}
   td.n{font-weight:700}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;letter-spacing:.12em}
+  .edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .edit input{width:84px}.edit select{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
   .yes{color:var(--ok);font-weight:600}.no{color:var(--soft)}
   .t{font-variant-numeric:tabular-nums}
   .muted{color:var(--soft);font-size:13px}
@@ -35,7 +38,7 @@
 <body>
 <main>
   <h1>🎁 Secret Santa · admin</h1>
-  <p class="sub">Temps, codes activés et secrets découverts. Le tirage lui-même reste chiffré dans la page : personne ne peut le voir, pas même ici.</p>
+  <p class="sub">Temps, codes activés, secrets découverts, et les codes de chacun.</p>
 
   <section class="card" id="login">
     <form id="loginForm">
@@ -56,6 +59,16 @@
     </div>
     <p class="err" id="panelErr"></p>
     <p class="muted">Données effacées automatiquement le 31 décembre 2026 à 23 h.</p>
+  </section>
+
+  <section class="card" id="codes" hidden>
+    <h2 style="font-size:17px;margin:0 0 4px">Codes et tirage</h2>
+    <p class="muted" id="codesNote" style="margin:0 0 10px">Lecture des codes…</p>
+    <table>
+      <thead><tr><th>Joueur</th><th>Code</th><th>Offre à</th><th></th></tr></thead>
+      <tbody id="codeRows"></tbody>
+    </table>
+    <p class="err" id="codesErr"></p>
   </section>
 </main>
 <script>
@@ -122,15 +135,92 @@ async function reset(name, btn) {
 
 function logout(msg) {
   token = ""; try { sessionStorage.removeItem(KEY); } catch {}
-  $("panel").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || "";
+  $("panel").hidden = true; $("codes").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || "";
 }
 
 async function enter() {
   const s = await admin({ action: "check" }).catch(() => 0);
   if (s === 200) {
     try { sessionStorage.setItem(KEY, token); } catch {}
-    $("login").hidden = true; $("panel").hidden = false; load();
+    $("login").hidden = true; $("panel").hidden = false; $("codes").hidden = false; load(); loadCodes();
   } else logout(s === 401 ? "Jeton refusé." : "L'API ne répond pas, réessaie dans un instant.");
+}
+
+/* ---------- codes: recovered in this browser from the sealed boxes (built into the game page, or changed here) ---------- */
+const NAMES = ["Antoine", "Jules", "Élise", "Marie", "Pierre"];
+const NEW_ITER = 50;
+const u8 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
+let found = {}; // name -> {code, to}
+async function keyFor(code, name, salt, it, use) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code + "|" + name), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: it }, base, { name: "AES-GCM", length: 256 }, false, [use]);
+}
+async function crack(name, box) {
+  const salt = u8(box.s), iv = u8(box.i), x = u8(box.x), it = box.it || 600000;
+  if (it > 5000) return null; // old heavy box: too slow to search here
+  for (let n = 0; n < 10000; n++) {
+    const code = String(n).padStart(4, "0");
+    try { const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await keyFor(code, name, salt, it, "decrypt"), x); return { code, to: new TextDecoder().decode(p).trim() }; } catch {}
+  }
+  return null;
+}
+async function boxes() {
+  const page = await (await fetch("../", { cache: "no-store" })).text();
+  const m = page.match(/const SEALED=(\{.*?\});/);
+  const built = m ? JSON.parse(m[1]) : {};
+  const st = await (await fetch(API, { cache: "no-store" })).json();
+  const seals = st && st.seals ? st.seals : {};
+  return Object.fromEntries(NAMES.map((n) => [n, { box: seals[n] || built[n], changed: Boolean(seals[n]) }]));
+}
+async function loadCodes() {
+  $("codesErr").textContent = ""; $("codesNote").textContent = "Lecture des codes… (quelques secondes)";
+  try {
+    const all = await boxes();
+    found = {};
+    await Promise.all(NAMES.map(async (n) => { found[n] = all[n].box ? await crack(n, all[n].box) : null; if (found[n]) found[n].changed = all[n].changed; }));
+    renderCodes();
+    $("codesNote").textContent = "Pour changer un code, choisis 4 chiffres et à qui le joueur offre. C'est appliqué tout de suite.";
+  } catch { $("codesNote").textContent = ""; $("codesErr").textContent = "Impossible de lire les codes pour l'instant."; }
+}
+function renderCodes() {
+  const tb = $("codeRows"); tb.innerHTML = "";
+  for (const n of NAMES) {
+    const f = found[n], tr = document.createElement("tr");
+    cell(tr, n, "n");
+    cell(tr, f ? f.code : "?", "code");
+    cell(tr, f ? f.to + (f.changed ? " · modifié" : "") : "?");
+    const td = cell(tr, ""), b = document.createElement("button");
+    b.className = "ghost"; b.type = "button"; b.textContent = "Changer"; b.onclick = () => editRow(tr, n); td.appendChild(b);
+    tb.appendChild(tr);
+  }
+}
+function editRow(tr, n) {
+  const f = found[n] || {};
+  tr.innerHTML = "";
+  cell(tr, n, "n");
+  const td = document.createElement("td"); td.colSpan = 3; tr.appendChild(td);
+  const box = document.createElement("div"); box.className = "edit"; td.appendChild(box);
+  const code = document.createElement("input"); code.inputMode = "numeric"; code.maxLength = 4; code.placeholder = "1234"; code.value = f.code || "";
+  const sel = document.createElement("select");
+  for (const o of NAMES) { const op = document.createElement("option"); op.value = op.textContent = o; if (o === (f.to || "")) op.selected = true; sel.appendChild(op); }
+  const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Enregistrer";
+  const no = document.createElement("button"); no.type = "button"; no.className = "ghost"; no.textContent = "Annuler"; no.onclick = renderCodes;
+  box.append(code, document.createTextNode(" offre à "), sel, ok, no);
+  ok.onclick = async () => {
+    const c = code.value.trim();
+    if (!/^\d{4}$/.test(c)) { $("codesErr").textContent = "Le code doit faire 4 chiffres."; return; }
+    ok.disabled = true; $("codesErr").textContent = "";
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const x = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFor(c, n, salt, NEW_ITER, "encrypt"), new TextEncoder().encode(sel.value.padEnd(12, " ")));
+      const s = await admin({ action: "seal", name: n, s: b64(salt), i: b64(iv), x: b64(x), it: NEW_ITER });
+      if (s === 401) return logout("Jeton refusé, entre-le à nouveau.");
+      if (s !== 200) throw 0;
+      found[n] = { code: c, to: sel.value, changed: true }; renderCodes();
+    } catch { $("codesErr").textContent = "L'enregistrement n'a pas marché, réessaie."; ok.disabled = false; }
+  };
+  code.focus();
 }
 
 $("loginForm").onsubmit = (e) => { e.preventDefault(); token = $("tok").value.trim(); if (token) enter(); };
