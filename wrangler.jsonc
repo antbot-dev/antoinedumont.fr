@@ -1,0 +1,26 @@
+// Cloudflare Workers config for antoinedumont.fr (see CLOUDFLARE.md).
+// dist/ is the home (Vite) + the Astro pages, merged by `npm run build:cf`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "antoinedumont-fr",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // only the API runs code; every other request is a free static asset hit
+    "run_worker_first": ["/api/*"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "observability": { "enabled": true }
+  // At cutover, once the zone is on Cloudflare (step 7 of CLOUDFLARE.md), add:
+  // "routes": [
+  //   { "pattern": "antoinedumont.fr", "custom_domain": true },
+  //   { "pattern": "www.antoinedumont.fr", "custom_domain": true }
+  // ]
+}
