@@ -7,7 +7,8 @@
  * event type, UTC time, and the time in ms for scores, in data/secret-santa.json (locked while updated).
  * No IP is kept: rate limiting uses a salted hash in a file for the current minute, deleted the next minute.
  * Everything is deleted on 31 Dec 2026 at the latest, and writes are refused after that.
- * Reset (Antoine only): POST {"action":"reset"} with Authorization: Bearer <token from .htsecretsanta_token>.
+ * Admin (Antoine only, page /secret-santa/admin/): POST {"action":"check"} or {"action":"reset"[,"name":"Jules"]}
+ * with Authorization: Bearer <token from .htsecretsanta_token>.
  */
 
 declare(strict_types=1);
@@ -113,18 +114,25 @@ if (strlen($raw) > MAX_BODY) out(400, ['ok' => false, 'error' => 'bad']);
 $in = json_decode($raw, true);
 if (!is_array($in) || array_is_list($in) && $in !== []) out(400, ['ok' => false, 'error' => 'bad']);
 
-// Antoine's reset: token first, so curl works without an Origin header.
-if (($in['action'] ?? null) === 'reset') {
+// Antoine's admin actions (check = log in on /secret-santa/admin/, reset = all or one player):
+// token first, so curl works without an Origin header.
+if (in_array($in['action'] ?? null, ['reset', 'check'], true)) {
     $tokenFile = __DIR__ . '/.htsecretsanta_token';
     $token = is_readable($tokenFile) ? trim((string) file_get_contents($tokenFile)) : '';
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     $given = strpos($auth, 'Bearer ') === 0 ? trim(substr($auth, 7)) : '';
     if ($token === '' || $given === '' || !hash_equals(hash('sha256', $token), hash('sha256', $given))) out(401, ['ok' => false, 'error' => 'auth']);
+    if ($in['action'] === 'check') out(200, ['ok' => true]);
+    $one = $in['name'] ?? null;
+    if ($one !== null && (!is_string($one) || !in_array($one, PLAYERS, true))) out(400, ['ok' => false, 'error' => 'bad']);
     [$fh, $rows] = open_rows($file, LOCK_EX);
+    if ($one === null) $rows = [];
+    else foreach (['code_ok', 'revealed', 'score'] as $t) unset($rows["$one|$t"]);
     ftruncate($fh, 0);
+    rewind($fh);
+    if ($rows !== []) fwrite($fh, json_encode($rows, JSON_UNESCAPED_UNICODE));
     flock($fh, LOCK_UN);
     fclose($fh);
-    @unlink($file);
     out(200, ['ok' => true]);
 }
 

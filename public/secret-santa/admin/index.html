@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Secret Santa · admin</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#141a2e;--soft:#5b6478;--line:#e3e6ef;--accent:#1d2f8f;--ok:#2f8a4e;--warn:#b3261e}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--ink:#eef0f7;--soft:#9aa3b8;--line:#2a3048;--accent:#7f95ff;--ok:#5fcf86;--warn:#ff8a80}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--soft);font-size:14px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);width:100%}
+  button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent)}
+  button.danger{background:transparent;border-color:var(--warn);color:var(--warn)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);font-weight:600}
+  td.n{font-weight:700}
+  .yes{color:var(--ok);font-weight:600}.no{color:var(--soft)}
+  .t{font-variant-numeric:tabular-nums}
+  .muted{color:var(--soft);font-size:13px}
+  .err{color:var(--warn);font-size:14px;min-height:1.2em;margin:8px 0 0}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  @media (max-width:520px){th.h,td.h{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎁 Secret Santa · admin</h1>
+  <p class="sub">Temps, codes activés et secrets découverts. Le tirage lui-même reste chiffré dans la page : personne ne peut le voir, pas même ici.</p>
+
+  <section class="card" id="login">
+    <form id="loginForm">
+      <label for="tok" class="muted">Jeton admin (secret GitHub SECRET_SANTA_ADMIN_TOKEN)</label>
+      <div class="row" style="margin-top:6px"><input id="tok" type="password" autocomplete="current-password" required><button>Entrer</button></div>
+      <p class="err" id="loginErr"></p>
+    </form>
+  </section>
+
+  <section class="card" id="panel" hidden>
+    <table>
+      <thead><tr><th>#</th><th>Joueur</th><th>Temps</th><th class="h">Code activé</th><th>Secret</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="foot">
+      <span class="muted" id="upd"></span>
+      <span class="row"><button class="ghost" id="refresh" type="button">Actualiser</button><button class="danger" id="resetAll" type="button">Tout remettre à zéro</button></span>
+    </div>
+    <p class="err" id="panelErr"></p>
+    <p class="muted">Données effacées automatiquement le 31 décembre 2026 à 23 h.</p>
+  </section>
+</main>
+<script>
+const API = "/api/secret-santa.php", KEY = "secret-santa-admin-token";
+const $ = (id) => document.getElementById(id);
+let token = "";
+try { token = sessionStorage.getItem(KEY) || ""; } catch {}
+
+const fmt = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const when = (iso) => iso ? new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+
+async function admin(body) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body) });
+  return r.status;
+}
+
+async function load() {
+  $("panelErr").textContent = "";
+  try {
+    const r = await fetch(API, { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    render(d);
+  } catch { $("panelErr").textContent = "Impossible de lire l'état pour l'instant."; }
+}
+
+function cell(tr, text, cls) { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
+
+function render(d) {
+  const ranked = d.players.filter((p) => p.ms != null).sort((a, b) => a.ms - b.ms).map((p) => p.name);
+  const tb = $("rows"); tb.innerHTML = "";
+  const order = [...d.players].sort((a, b) => (a.ms ?? 1e12) - (b.ms ?? 1e12));
+  for (const p of order) {
+    const tr = document.createElement("tr");
+    const i = ranked.indexOf(p.name);
+    cell(tr, i < 0 ? "·" : ["🥇", "🥈", "🥉", "4", "5"][i]);
+    cell(tr, p.name, "n");
+    cell(tr, p.ms == null ? "—" : fmt(p.ms), "t");
+    cell(tr, p.code_ok_at ? "✓ " + when(p.code_ok_at) : "pas encore", "h " + (p.code_ok_at ? "yes" : "no"));
+    cell(tr, p.revealed_at ? "✓ " + when(p.revealed_at) : "—", p.revealed_at ? "yes" : "no");
+    const td = cell(tr, "");
+    if (p.code_ok_at || p.revealed_at || p.ms != null) {
+      const b = document.createElement("button"); b.className = "danger"; b.type = "button"; b.textContent = "Effacer";
+      b.title = `Effacer la partie de ${p.name} pour qu'il ou elle rejoue`;
+      b.onclick = () => reset(p.name, b); td.appendChild(b);
+    }
+    tb.appendChild(tr);
+  }
+  $("upd").textContent = d.updated_at ? "Dernière activité : " + when(d.updated_at) : "Personne n'a encore joué.";
+}
+
+async function reset(name, btn) {
+  const msg = name ? `Effacer la partie de ${name} (temps, code, secret) ?` : "Tout remettre à zéro pour les 5 joueurs ?";
+  if (!confirm(msg)) return;
+  btn.disabled = true;
+  try {
+    const s = await admin(name ? { action: "reset", name } : { action: "reset" });
+    if (s === 401) return logout("Jeton refusé, entre-le à nouveau.");
+    if (s !== 200) throw 0;
+    await load();
+  } catch { $("panelErr").textContent = "La remise à zéro n'a pas marché, réessaie."; }
+  finally { btn.disabled = false; }
+}
+
+function logout(msg) {
+  token = ""; try { sessionStorage.removeItem(KEY); } catch {}
+  $("panel").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || "";
+}
+
+async function enter() {
+  const s = await admin({ action: "check" }).catch(() => 0);
+  if (s === 200) {
+    try { sessionStorage.setItem(KEY, token); } catch {}
+    $("login").hidden = true; $("panel").hidden = false; load();
+  } else logout(s === 401 ? "Jeton refusé." : "L'API ne répond pas, réessaie dans un instant.");
+}
+
+$("loginForm").onsubmit = (e) => { e.preventDefault(); token = $("tok").value.trim(); if (token) enter(); };
+$("refresh").onclick = load;
+$("resetAll").onclick = (e) => reset(null, e.currentTarget);
+setInterval(() => { if (!$("panel").hidden && !document.hidden) load(); }, 20000);
+if (token) enter();
+</script>
+</body>
+</html>

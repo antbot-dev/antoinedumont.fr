@@ -67,8 +67,10 @@ export class SecretSanta extends DurableObject {
     return true;
   }
 
-  async reset(): Promise<void> {
-    await this.ctx.storage.deleteAll();
+  /** Whole game, or one player's rows only (a test by mistake, a replay). */
+  async reset(name?: string): Promise<void> {
+    if (name === undefined) await this.ctx.storage.deleteAll();
+    else await this.ctx.storage.delete(['code_ok', 'revealed', 'score'].map((t) => name + '|' + t));
   }
 
   async alarm(): Promise<void> {
@@ -126,13 +128,20 @@ export async function secretSanta(req: Request, env: SantaEnv, originOk: () => b
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return { status: 400, body: { ok: false, error: 'bad' } };
   const body = input as { action?: unknown; name?: unknown; type?: unknown; ms?: unknown };
 
-  // Antoine's reset: token first, so curl works without an Origin header.
-  if (body.action === 'reset') {
+  // Antoine's admin actions (check = log in on /secret-santa/admin/, reset = all or one player):
+  // token first, so curl works without an Origin header.
+  if (body.action === 'reset' || body.action === 'check') {
     const token = (env.SECRET_SANTA_ADMIN_TOKEN ?? '').trim();
     const auth = req.headers.get('Authorization') ?? '';
     const given = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     if (token === '' || given === '' || !(await sameSecret(given, token))) return { status: 401, body: { ok: false, error: 'auth' } };
-    await stub.reset();
+    if (body.action === 'check') return { status: 200, body: { ok: true } };
+    if (body.name === undefined) await stub.reset();
+    else {
+      const one = typeof body.name === 'string' ? body.name.normalize('NFC') : '';
+      if (!PLAYERS.includes(one)) return { status: 400, body: { ok: false, error: 'bad' } };
+      await stub.reset(one);
+    }
     return { status: 200, body: { ok: true } };
   }
 
