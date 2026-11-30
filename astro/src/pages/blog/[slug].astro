@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/BlogBase.astro';
+import { getPosts, type Post } from '../../blog/posts';
+import { BLOG, url, formatDate } from '../../blog/config';
+import { t } from '../../blog/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { data } = post;
+const { Content } = await render(post);
+const L = t(data.lang);
+const pageUrl = url(`${post.id}/`);
+const modified = data.updatedDate ?? data.pubDate;
+
+const author = { '@type': 'Person', name: BLOG.author.name, jobTitle: BLOG.author.jobTitle, url: BLOG.author.url, sameAs: BLOG.author.sameAs };
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    abstract: data.answer,
+    inLanguage: data.lang,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: modified.toISOString(),
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+    image: BLOG.ogImage,
+    keywords: data.tags.join(', ') || undefined,
+    author,
+    publisher: author,
+    citation: data.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: BLOG.name, item: BLOG.home },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: url() },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
+if (data.faq.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+<Base title={`${data.title} · ${BLOG.name}`} description={data.description} lang={data.lang} ogType="article" jsonLd={jsonLd}>
+  <article>
+    <p class="kicker"><a href={url()}>Blog</a></p>
+    <h1>{data.title}</h1>
+    <p class="meta">
+      {BLOG.author.name} · {L.published} <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, data.lang)}</time>
+      {data.updatedDate && <> · {L.updated} <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate, data.lang)}</time></>}
+    </p>
+
+    <section class="answer" aria-label={data.question}>
+      <p class="q">{data.question}</p>
+      <p>{data.answer}</p>
+    </section>
+
+    <h2>{L.takeaways}</h2>
+    <ul class="takeaways">{data.takeaways.map((k) => <li>{k}</li>)}</ul>
+
+    <div class="prose"><Content /></div>
+
+    {data.faq.length > 0 && (
+      <section class="faq">
+        <h2>{L.faq}</h2>
+        <dl>{data.faq.map((f) => <><dt>{f.q}</dt><dd>{f.a}</dd></>)}</dl>
+      </section>
+    )}
+
+    {data.sources.length > 0 && (
+      <section class="sources">
+        <h2>{L.sources}</h2>
+        <ol>{data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a></li>)}</ol>
+      </section>
+    )}
+
+    <p class="author">
+      {L.by} <a href={BLOG.author.url} rel="author">{BLOG.author.name}</a>, {BLOG.author.jobTitle}, Paris.
+      · <a href={url(`${post.id}.md`)}>{L.raw}</a>
+    </p>
+  </article>
+</Base>
