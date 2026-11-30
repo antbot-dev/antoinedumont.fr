@@ -244,7 +244,7 @@ h1 em,#sceneTitle em{font-weight:normal;color:#9d432d;display:block}
 <script>
 {
 const N=["Antoine","Jules","Élise","Marie","Pierre"];
-const D={"Antoine":{c:188696},"Jules":{c:103947},"Élise":{c:657150},"Marie":{c:574968},"Pierre":{c:427976}};
+
 const EMO={"Antoine":"🤖","Jules":"🎮","Élise":"🎸","Marie":"🇬🇧","Pierre":"🚴"};
 const COL={"Marie":"#c8102e","Antoine":"#3d8bff","Jules":"#1f4fd1","Élise":"#a55cff","Pierre":"#f3c552"};
 const PLAY={"Pierre":["qVelo","velo"],"Marie":["qLondres","tea"],"Jules":["qJeux","foot"],"Élise":["qRock","choco"],"Antoine":["qIA","ia"]};
@@ -264,7 +264,13 @@ const cover = $("cover");
 const inside = $("inside");
 const album = $("album");
 const parcels = $("presents");
-const recipients = {Marie:"Jules", Pierre:"Élise", Jules:"Antoine", Antoine:"Pierre", Élise:"Marie"};
+/* Each recipient is AES-GCM encrypted with a key derived from that player's code (PBKDF2-SHA256, 600000 rounds).
+   Only the right code opens it; nothing readable is left in the page. */
+const SEALED={"Antoine":{"s":"zt9bS6JzRxbrwhpe97x3/g==","i":"h3VkqanxVO7hyHhR","x":"CyCoBRDNRc4tC/e9Gq1VexGZEDRCSYa8cDToRA=="},"Jules":{"s":"jKlhuWpJhW7QU1zwjiSdkw==","i":"7C7hTf7+7cGjEBqt","x":"5j2XCPp6/3CpKmzx8e+IlOrNTgIPKmerXiwTpg=="},"Élise":{"s":"cCkFCSBcxJsf3ARrESf6wg==","i":"DcMWcHsAXPrGP02b","x":"o3TGdtjdTMoUew/WpIhsEMEG7nuw8uGlcE/SXw=="},"Marie":{"s":"2OKoIoG2JB/XzQ7JJXdrzQ==","i":"JV9AidadbjB1mSBM","x":"3LxRHm6igfxk7rR5jND4hByxPLd5PoRJEhADIQ=="},"Pierre":{"s":"iZzg5Dc011HpPHDBT/8E8A==","i":"815+OYmkde3sPn5k","x":"gSy3s21LU1dY0m89AOH0iZiuUPNjBpCyYbExeBo="}};
+async function unseal(name,code){const u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),b=SEALED[name],te=new TextEncoder();
+  const base=await crypto.subtle.importKey("raw",te.encode(code+"|"+name),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:u(b.s),iterations:600000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u(b.i)},key,u(b.x))).trim()}catch{return null}}
 let lastControl = null;
 let openingGift = false;
 let giftTimer;
@@ -346,8 +352,11 @@ const ins=[0,1,2,3].map(i=>$("c"+i));
 ins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,"").slice(-1);if(el.value&&i<3)ins[i+1].focus();if(ins.every(x=>x.value))$("codeForm").requestSubmit()};el.onkeydown=e=>{if(e.key==="Backspace"&&!el.value&&i>0)ins[i-1].focus()}});
 ins[0].addEventListener("paste",e=>{const v=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,4);if(v.length===4){e.preventDefault();v.split("").forEach((d,i)=>ins[i].value=d);$("codeForm").requestSubmit()}});
 function openCode(n){who=n;isTest=false;$("hello").textContent=`${EMO[n]} Salut ${n} !`;ins.forEach(x=>x.value="");$("err").textContent="";show("scrCode");setTimeout(()=>ins[0].focus(),60)}
-$("codeForm").onsubmit=e=>{e.preventDefault();const code=ins.map(x=>x.value).join(""),d=D[who];
-  if(code.length===4&&fnv("chk|"+who+"|"+code)%1000000===d.c){targetName=recipients[who];sendEvent("code_ok");audio();beep(660,.08);run(PLAY[who])}
+let checking=false;
+$("codeForm").onsubmit=async e=>{e.preventDefault();if(checking)return;const code=ins.map(x=>x.value).join("");
+  if(code.length!==4)return;audio();checking=true;$("err").textContent="Vérification…";ins.forEach(x=>x.disabled=true);
+  const got=await unseal(who,code).catch(()=>null);checking=false;ins.forEach(x=>x.disabled=false);$("err").textContent="";
+  if(got){targetName=got;sendEvent("code_ok");audio();beep(660,.08);run(PLAY[who])}
   else{$("err").textContent="Ce n'est pas le bon code, petit lutin.";const b=$("codeBox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");ins.forEach(x=>x.value="");ins[0].focus();audio();beep(180,.15,"square")}};
 
 /* ---------- test mode ---------- */
