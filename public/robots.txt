@@ -1,5 +1,33 @@
-# antoinedumont.fr — every crawler, search and AI assistants alike, is welcome.
+# antoinedumont.fr: search engines and AI assistants are welcome to read and cite this site.
+# The AI crawlers are named on purpose, so audits (and their owners) see an explicit yes.
+# One group for everyone: a named group would otherwise replace the * rules.
+
+# OpenAI
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+# Anthropic
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# Google (Gemini, AI Overviews) and Apple Intelligence
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+# Others
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: CCBot
+# Search engines and everyone else
 User-agent: *
 Allow: /
+# The AntBot chat relay: an API, not a page.
+Disallow: /api/
+# A private page, already noindex.
+Disallow: /innovorder/
 
 Sitemap: https://antoinedumont.fr/sitemap.xml
