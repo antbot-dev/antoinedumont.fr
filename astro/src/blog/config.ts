@@ -1,5 +1,5 @@
-// One place for the facts every page repeats. Keep in sync with the home page (index.html at the repo root).
-export const SITE = {
+// Blog settings. The site-wide origin lives in ../site.ts; this file only adds what the blog repeats.
+export const BLOG = {
   name: 'Antoine Dumont',
   blogTitle: 'Antoine Dumont · Blog',
   description:
@@ -18,8 +18,7 @@ export const SITE = {
 
 /** Absolute URL of a path inside the blog, e.g. url('my-post/') -> https://antoinedumont.fr/blog/my-post/ */
 export function url(path = ''): string {
-  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-  return new URL(base + path.replace(/^\//, ''), SITE.origin).toString();
+  return `${BLOG.origin}/blog/${path.replace(/^\//, '')}`;
 }
 
 export function formatDate(d: Date, lang: string): string {

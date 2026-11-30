@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { describe, rowCount, SITE } from '../../site';
+
+const items = (await getCollection('datasets'))
+  .map((d) => ({ slug: d.id, rows: rowCount(d.id), ...describe(d.body ?? '') }))
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+const description = 'Open CSV datasets on AI adoption and go-to-market AI tools, maintained by Antoine Dumont. CC BY 4.0, sourced row by row.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'DataCatalog', name: 'Antoine Dumont open datasets', url: `${SITE}/data/`, description,
+  creator: { '@type': 'Person', name: 'Antoine Dumont', url: `${SITE}/` },
+  dataset: items.map((i) => ({ '@type': 'Dataset', name: i.title, url: `${SITE}/data/${i.slug}/` })),
+};
+---
+<Base title="Open datasets · Antoine Dumont" description={description} path="/data/" jsonld={jsonld}>
+  <h1>Open datasets</h1>
+  <p class="muted">{description}</p>
+  {items.map((i) => (
+    <section>
+      <h2><a href={`/data/${i.slug}/`}>{i.title}</a></h2>
+      <p>{i.summary}</p>
+      <p class="muted">{i.rows} rows · last verified {i.lastVerified || 'n/a'} · <a href={`/data/${i.slug}.csv`}>CSV</a></p>
+    </section>
+  ))}
+</Base>

@@ -26,5 +26,5 @@ The deployable static site is generated in `dist/`.
 
 ## Blog
 
-The blog lives in [`blog/`](blog/README.md): a static Astro site served at `https://antoinedumont.fr/blog/`.
-The deploy workflow builds it and ships it with the home page to the same OVH hosting.
+Articles live in `astro/src/content/posts/` and are served at `https://antoinedumont.fr/blog/`
+by the Astro part of the site. How to write one: [`astro/BLOG.md`](astro/BLOG.md).

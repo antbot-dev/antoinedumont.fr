@@ -1,6 +1,6 @@
 ---
 import '../styles/blog.css';
-import { SITE, url } from '../lib/site';
+import { BLOG, url } from '../blog/config';
 
 interface Props {
   title: string;
@@ -10,7 +10,7 @@ interface Props {
   jsonLd?: object[];
 }
 const { title, description, lang = 'en', ogType = 'website', jsonLd = [] } = Astro.props;
-const canonical = new URL(Astro.url.pathname, SITE.origin).toString();
+const canonical = new URL(Astro.url.pathname, BLOG.origin).toString();
 ---
 <!doctype html>
 <html lang={lang}>
@@ -20,24 +20,24 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).toString();
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="author" content={SITE.author.name} />
+    <meta name="author" content={BLOG.author.name} />
     <meta name="theme-color" content="#f3ede2" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:site_name" content={BLOG.name} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={SITE.ogImage} />
+    <meta property="og:image" content={BLOG.ogImage} />
     <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={SITE.ogImage} />
+    <meta name="twitter:image" content={BLOG.ogImage} />
 
-    <link rel="alternate" type="application/rss+xml" title={SITE.blogTitle} href={url('rss.xml')} />
-    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={BLOG.blogTitle} href={url('rss.xml')} />
+    <link rel="sitemap" href="/sitemap.xml" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -65,7 +65,7 @@ const canonical = new URL(Astro.url.pathname, SITE.origin).toString();
     </main>
     <footer class="foot">
       <div class="wrap">
-        <p>© {new Date().getFullYear()} {SITE.name} · <a href="/">antoinedumont.fr</a> · <a href={url('llms.txt')}>llms.txt</a></p>
+        <p>© {new Date().getFullYear()} {BLOG.name} · <a href="/">antoinedumont.fr</a> · <a href={url('llms.txt')}>llms.txt</a></p>
       </div>
     </footer>
   </body>

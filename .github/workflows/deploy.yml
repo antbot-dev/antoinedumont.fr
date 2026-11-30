@@ -28,20 +28,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            blog/package-lock.json
 
       - run: npm ci
       - run: npm run build
-
-      # The Astro blog (blog/) is a separate static build, served from antoinedumont.fr/blog/.
-      - name: Build the blog into dist/blog
-        run: |
-          npm ci --prefix blog
-          npm run build --prefix blog
-          mkdir -p dist/blog
-          cp -R blog/dist/. dist/blog/
 
       # The OpenRouter key only ever exists on the server: written next to the PHP relay as a .ht* file,
       # which Apache never serves (plus api/.htaccess denies everything but antbot.php). Never committed.

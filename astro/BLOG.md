@@ -1,17 +1,16 @@
 # Blog (Astro)
 
-Static Astro site served at **https://antoinedumont.fr/blog/**. It is written for GEO: articles are built
+Articles served at **https://antoinedumont.fr/blog/**, built by the Astro part of the site (`astro/`). It is written for GEO: articles are built
 to be quoted by ChatGPT, Claude, Perplexity, Gemini and Google AI Overviews, not only to rank.
 
 ```bash
-cd blog
-npm install
-npm run dev      # http://localhost:4321/blog/
-npm run build    # -> blog/dist, copied to dist/blog by the deploy workflow
+npm --prefix astro ci
+npm --prefix astro run dev   # http://localhost:4321/blog/
+npm run build:cf             # full site: home + Astro merged into dist/
 ```
 
-Deployment: nothing to do. `.github/workflows/deploy.yml` builds the blog after the home page,
-copies `blog/dist` into `dist/blog` and uploads everything to OVH on every push to `main`.
+Deployment follows the Astro part: it ships with `build:cf` on Cloudflare (see `CLOUDFLARE.md`).
+The OVH workflow only deploys the home page, so the blog goes live with the Cloudflare cutover.
 
 ## What every build produces
 
@@ -20,13 +19,13 @@ copies `blog/dist` into `dist/blog` and uploads everything to OVH on every push 
 | `/blog/` | Article list, `Blog` schema.org |
 | `/blog/<slug>/` | Article: direct answer, takeaways, body, FAQ, sources. `BlogPosting` + `BreadcrumbList` + `FAQPage` JSON-LD |
 | `/blog/<slug>.md` | Plain-Markdown twin of the article, for assistants and agents |
-| `/blog/llms.txt` | Article index in the llms.txt format (the site-wide `/llms.txt` should link to it) |
+| `/blog/llms.txt` | Article index in the llms.txt format, linked from the site-wide `/llms.txt` |
 | `/blog/rss.xml` | RSS feed |
-| `/blog/sitemap-index.xml` | Sitemap (to declare in the root `robots.txt`) |
+| `/sitemap.xml` | The site sitemap lists the blog and every article, with `lastmod` |
 
 ## Writing an article
 
-1. Copy `src/content/posts/_template.md` to `src/content/posts/<slug>.md`. The file name is the URL.
+1. Copy `astro/src/content/posts/_template.md` to `astro/src/content/posts/<slug>.md`. The file name is the URL.
    Files starting with `_` are never published; `draft: true` keeps a post out of every output too.
 2. Fill the frontmatter. The build fails if a required field is missing or too long, on purpose.
 3. Open a PR. Antoine reviews and merges; nothing is published without that merge.
@@ -40,5 +39,5 @@ copies `blog/dist` into `dist/blog` and uploads everything to OVH on every push 
   has not said himself (see `memory/strategy.md` in antbot-harness).
 - **Self-contained passages.** One idea per H2, short paragraphs, tables for comparisons, dates next to numbers.
   Run the `geo-citability` skill (antbot-harness, pack `geo`) on the draft and fix passages under 60/100.
-- **Own data wins.** Prefer articles built on the open datasets in `datasets/`: they are the facts nobody else has.
+- **Own data wins.** Prefer articles built on the open datasets in `datasets/` (link their `/data/` pages): they are the facts nobody else has.
 - **Keep it fresh.** When a number changes, update it and set `updatedDate`.

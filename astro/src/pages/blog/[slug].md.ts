@@ -1,6 +1,6 @@
 import type { APIContext } from 'astro';
-import { getPosts, type Post } from '../lib/posts';
-import { SITE, url } from '../lib/site';
+import { getPosts, type Post } from '../../blog/posts';
+import { BLOG, url } from '../../blog/config';
 
 // Plain-Markdown twin of every article (/blog/<slug>.md), as the llms.txt convention suggests:
 // assistants and agents get the full text, the direct answer and the sources without parsing HTML.
@@ -17,7 +17,7 @@ export function GET({ props }: APIContext) {
     '',
     `> ${d.description}`,
     '',
-    `Author: ${SITE.author.name}, ${SITE.author.jobTitle} · Published: ${d.pubDate.toISOString().slice(0, 10)}` +
+    `Author: ${BLOG.author.name}, ${BLOG.author.jobTitle} · Published: ${d.pubDate.toISOString().slice(0, 10)}` +
       (d.updatedDate ? ` · Updated: ${d.updatedDate.toISOString().slice(0, 10)}` : ''),
     `Canonical: ${url(`${post.id}/`)}`,
     '',

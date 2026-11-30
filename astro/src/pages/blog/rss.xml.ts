@@ -1,14 +1,13 @@
 import rss from '@astrojs/rss';
-import type { APIContext } from 'astro';
-import { getPosts } from '../lib/posts';
-import { SITE } from '../lib/site';
+import { getPosts } from '../../blog/posts';
+import { BLOG, url } from '../../blog/config';
 
-export async function GET(context: APIContext) {
+export async function GET() {
   const posts = await getPosts();
   return rss({
-    title: SITE.blogTitle,
-    description: SITE.description,
-    site: new URL(import.meta.env.BASE_URL, context.site).toString(),
+    title: BLOG.blogTitle,
+    description: BLOG.description,
+    site: url(),
     trailingSlash: true,
     items: posts.map((p) => ({
       title: p.data.title,

@@ -2,11 +2,16 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Each field below exists because answer engines (ChatGPT, Claude, Perplexity, Gemini, AI Overviews)
-// quote short, self-contained, sourced passages. The article page renders them in a fixed order:
-// answer first, key takeaways, body, FAQ, sources. See blog/README.md for the writing rules.
+// One entry per dataset, read straight from ../datasets/<slug>/README.md (the repo stays the source of truth).
+const datasets = defineCollection({
+  loader: glob({ pattern: '*/README.md', base: '../datasets', generateId: ({ entry }) => entry.split('/')[0] }),
+});
+
+// Blog articles (/blog/). Each field exists because answer engines (ChatGPT, Claude, Perplexity, Gemini,
+// AI Overviews) quote short, self-contained, sourced passages. The article page renders them in a fixed order:
+// answer first, key takeaways, body, FAQ, sources. Writing rules: astro/BLOG.md.
 const posts = defineCollection({
-  // Files starting with "_" are ignored, so drafts can live next to published posts.
+  // Files starting with "_" are ignored, so the template and drafts can live next to published posts.
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/posts' }),
   schema: z.object({
     title: z.string().max(80),
@@ -28,4 +33,4 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+export const collections = { datasets, posts };
