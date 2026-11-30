@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "rm -rf out && mkdir -p out && cp -r ../../public/secret-santa/. out/",
+  "installCommand": "echo no install",
+  "outputDirectory": "out",
+  "framework": null,
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/api/secret-santa.php", "destination": "https://antoinedumont.fr/api/secret-santa.php" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

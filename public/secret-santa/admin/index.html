@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Secret Santa · admin</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#141a2e;--soft:#5b6478;--line:#e3e6ef;--accent:#1d2f8f;--ok:#2f8a4e;--warn:#b3261e}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--ink:#eef0f7;--soft:#9aa3b8;--line:#2a3048;--accent:#7f95ff;--ok:#5fcf86;--warn:#ff8a80}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--soft);font-size:14px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);width:100%}
+  button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent)}
+  button.danger{background:transparent;border-color:var(--warn);color:var(--warn)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);font-weight:600}
+  td.n{font-weight:700}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;letter-spacing:.12em}
+  .edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .edit input{width:84px}.edit select{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+  .yes{color:var(--ok);font-weight:600}.no{color:var(--soft)}
+  .t{font-variant-numeric:tabular-nums}
+  .muted{color:var(--soft);font-size:13px}
+  .err{color:var(--warn);font-size:14px;min-height:1.2em;margin:8px 0 0}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  @media (max-width:520px){th.h,td.h{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎁 Secret Santa · admin</h1>
+  <p class="sub">Temps, codes activés, secrets découverts, et les codes de chacun.</p>
+
+  <section class="card" id="login">
+    <form id="loginForm">
+      <label for="tok" class="muted">Jeton admin (secret GitHub SECRET_SANTA_ADMIN_TOKEN)</label>
+      <div class="row" style="margin-top:6px"><input id="tok" type="password" autocomplete="current-password" required><button>Entrer</button></div>
+      <p class="err" id="loginErr"></p>
+    </form>
+  </section>
+
+  <section class="card" id="panel" hidden>
+    <table>
+      <thead><tr><th>#</th><th>Joueur</th><th>Temps</th><th class="h">Code activé</th><th>Secret</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="foot">
+      <span class="muted" id="upd"></span>
+      <span class="row"><button class="ghost" id="refresh" type="button">Actualiser</button><button class="danger" id="resetAll" type="button">Tout remettre à zéro</button></span>
+    </div>
+    <p class="err" id="panelErr"></p>
+    <p class="muted">Données effacées automatiquement le 31 décembre 2026 à 23 h.</p>
+  </section>
+
+  <section class="card" id="codes" hidden>
+    <h2 style="font-size:17px;margin:0 0 4px">Codes et tirage</h2>
+    <p class="muted" id="codesNote" style="margin:0 0 10px">Lecture des codes…</p>
+    <table>
+      <thead><tr><th>Joueur</th><th>Code</th><th>Offre à</th><th></th></tr></thead>
+      <tbody id="codeRows"></tbody>
+    </table>
+    <p class="err" id="codesErr"></p>
+  </section>
+</main>
+<script>
+const API = "/api/secret-santa.php", KEY = "secret-santa-admin-token";
+const $ = (id) => document.getElementById(id);
+let token = "";
+try { token = sessionStorage.getItem(KEY) || ""; } catch {}
+
+const fmt = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const when = (iso) => iso ? new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+
+async function admin(body) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body) });
+  return r.status;
+}
+
+async function load() {
+  $("panelErr").textContent = "";
+  try {
+    const r = await fetch(API, { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    render(d);
+  } catch { $("panelErr").textContent = "Impossible de lire l'état pour l'instant."; }
+}
+
+function cell(tr, text, cls) { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
+
+function render(d) {
+  const ranked = d.players.filter((p) => p.ms != null).sort((a, b) => a.ms - b.ms).map((p) => p.name);
+  const tb = $("rows"); tb.innerHTML = "";
+  const order = [...d.players].sort((a, b) => (a.ms ?? 1e12) - (b.ms ?? 1e12));
+  for (const p of order) {
+    const tr = document.createElement("tr");
+    const i = ranked.indexOf(p.name);
+    cell(tr, i < 0 ? "·" : ["🥇", "🥈", "🥉", "4", "5"][i]);
+    cell(tr, p.name, "n");
+    cell(tr, p.ms == null ? "—" : fmt(p.ms), "t");
+    cell(tr, p.code_ok_at ? "✓ " + when(p.code_ok_at) : "pas encore", "h " + (p.code_ok_at ? "yes" : "no"));
+    cell(tr, p.revealed_at ? "✓ " + when(p.revealed_at) : "—", p.revealed_at ? "yes" : "no");
+    const td = cell(tr, "");
+    if (p.code_ok_at || p.revealed_at || p.ms != null) {
+      const b = document.createElement("button"); b.className = "danger"; b.type = "button"; b.textContent = "Effacer";
+      b.title = `Effacer la partie de ${p.name} pour qu'il ou elle rejoue`;
+      b.onclick = () => reset(p.name, b); td.appendChild(b);
+    }
+    tb.appendChild(tr);
+  }
+  $("upd").textContent = d.updated_at ? "Dernière activité : " + when(d.updated_at) : "Personne n'a encore joué.";
+}
+
+async function reset(name, btn) {
+  const msg = name ? `Effacer la partie de ${name} (temps, code, secret) ?` : "Tout remettre à zéro pour les 5 joueurs ?";
+  if (!confirm(msg)) return;
+  btn.disabled = true;
+  try {
+    const s = await admin(name ? { action: "reset", name } : { action: "reset" });
+    if (s === 401) return logout("Jeton refusé, entre-le à nouveau.");
+    if (s !== 200) throw 0;
+    await load();
+  } catch { $("panelErr").textContent = "La remise à zéro n'a pas marché, réessaie."; }
+  finally { btn.disabled = false; }
+}
+
+function logout(msg) {
+  token = ""; try { sessionStorage.removeItem(KEY); } catch {}
+  $("panel").hidden = true; $("codes").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || "";
+}
+
+async function enter() {
+  const s = await admin({ action: "check" }).catch(() => 0);
+  if (s === 200) {
+    try { sessionStorage.setItem(KEY, token); } catch {}
+    $("login").hidden = true; $("panel").hidden = false; $("codes").hidden = false; load(); loadCodes();
+  } else logout(s === 401 ? "Jeton refusé." : "L'API ne répond pas, réessaie dans un instant.");
+}
+
+/* ---------- codes: recovered in this browser from the sealed boxes (built into the game page, or changed here) ---------- */
+const NAMES = ["Antoine", "Jules", "Élise", "Marie", "Pierre"];
+const NEW_ITER = 50;
+const u8 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
+let found = {}; // name -> {code, to}
+async function keyFor(code, name, salt, it, use) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code + "|" + name), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: it }, base, { name: "AES-GCM", length: 256 }, false, [use]);
+}
+async function crack(name, box) {
+  const salt = u8(box.s), iv = u8(box.i), x = u8(box.x), it = box.it || 600000;
+  if (it > 5000) return null; // old heavy box: too slow to search here
+  for (let n = 0; n < 10000; n++) {
+    const code = String(n).padStart(4, "0");
+    try { const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await keyFor(code, name, salt, it, "decrypt"), x); return { code, to: new TextDecoder().decode(p).trim() }; } catch {}
+  }
+  return null;
+}
+async function boxes() {
+  const page = await (await fetch("../", { cache: "no-store" })).text();
+  const m = page.match(/const SEALED=(\{.*?\});/);
+  const built = m ? JSON.parse(m[1]) : {};
+  const st = await (await fetch(API, { cache: "no-store" })).json();
+  const seals = st && st.seals ? st.seals : {};
+  return Object.fromEntries(NAMES.map((n) => [n, { box: seals[n] || built[n], changed: Boolean(seals[n]) }]));
+}
+async function loadCodes() {
+  $("codesErr").textContent = ""; $("codesNote").textContent = "Lecture des codes… (quelques secondes)";
+  try {
+    const all = await boxes();
+    found = {};
+    await Promise.all(NAMES.map(async (n) => { found[n] = all[n].box ? await crack(n, all[n].box) : null; if (found[n]) found[n].changed = all[n].changed; }));
+    renderCodes();
+    $("codesNote").textContent = "Pour changer un code, choisis 4 chiffres et à qui le joueur offre. C'est appliqué tout de suite.";
+  } catch { $("codesNote").textContent = ""; $("codesErr").textContent = "Impossible de lire les codes pour l'instant."; }
+}
+function renderCodes() {
+  const tb = $("codeRows"); tb.innerHTML = "";
+  for (const n of NAMES) {
+    const f = found[n], tr = document.createElement("tr");
+    cell(tr, n, "n");
+    cell(tr, f ? f.code : "?", "code");
+    cell(tr, f ? f.to + (f.changed ? " · modifié" : "") : "?");
+    const td = cell(tr, ""), b = document.createElement("button");
+    b.className = "ghost"; b.type = "button"; b.textContent = "Changer"; b.onclick = () => editRow(tr, n); td.appendChild(b);
+    tb.appendChild(tr);
+  }
+}
+function editRow(tr, n) {
+  const f = found[n] || {};
+  tr.innerHTML = "";
+  cell(tr, n, "n");
+  const td = document.createElement("td"); td.colSpan = 3; tr.appendChild(td);
+  const box = document.createElement("div"); box.className = "edit"; td.appendChild(box);
+  const code = document.createElement("input"); code.inputMode = "numeric"; code.maxLength = 4; code.placeholder = "1234"; code.value = f.code || "";
+  const sel = document.createElement("select");
+  for (const o of NAMES) { const op = document.createElement("option"); op.value = op.textContent = o; if (o === (f.to || "")) op.selected = true; sel.appendChild(op); }
+  const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Enregistrer";
+  const no = document.createElement("button"); no.type = "button"; no.className = "ghost"; no.textContent = "Annuler"; no.onclick = renderCodes;
+  box.append(code, document.createTextNode(" offre à "), sel, ok, no);
+  ok.onclick = async () => {
+    const c = code.value.trim();
+    if (!/^\d{4}$/.test(c)) { $("codesErr").textContent = "Le code doit faire 4 chiffres."; return; }
+    ok.disabled = true; $("codesErr").textContent = "";
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const x = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFor(c, n, salt, NEW_ITER, "encrypt"), new TextEncoder().encode(sel.value.padEnd(12, " ")));
+      const s = await admin({ action: "seal", name: n, s: b64(salt), i: b64(iv), x: b64(x), it: NEW_ITER });
+      if (s === 401) return logout("Jeton refusé, entre-le à nouveau.");
+      if (s !== 200) throw 0;
+      found[n] = { code: c, to: sel.value, changed: true }; renderCodes();
+    } catch { $("codesErr").textContent = "L'enregistrement n'a pas marché, réessaie."; ok.disabled = false; }
+  };
+  code.focus();
+}
+
+$("loginForm").onsubmit = (e) => { e.preventDefault(); token = $("tok").value.trim(); if (token) enter(); };
+$("refresh").onclick = load;
+$("resetAll").onclick = (e) => reset(null, e.currentTarget);
+setInterval(() => { if (!$("panel").hidden && !document.hidden) load(); }, 20000);
+if (token) enter();
+</script>
+</body>
+</html>

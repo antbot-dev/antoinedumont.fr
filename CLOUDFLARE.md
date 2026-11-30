@@ -10,6 +10,7 @@ only its DNS moves to Cloudflare. No mailbox is used on the domain.
 | Home / CV | repo root (`index.html`, `src/`, `public/`), Vite | hand-made, driven from Claude | `/`, `/innovorder/`, images, audio |
 | Industrialised pages | `astro/`, Astro (static) | generated from the repo's data | `/data/…`, `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`, `_headers` |
 | AntBot chat API | `worker/` | | `/api/antbot.php` (same URL as on OVH) |
+| Secret Santa de Jules | `public/secret-santa/` + `worker/secret-santa.ts` (PHP fallback `public/api/secret-santa.php`) | | `/secret-santa/`, `/api/secret-santa.php`; data deleted on 31 Dec 2026 |
 
 `npm run build:cf` builds the home, builds Astro, then merges `astro/dist` into `dist/`.
 The merge fails if both parts produce the same file, so neither can overwrite the other.

@@ -14,9 +14,16 @@
     "not_found_handling": "404-page"
   },
   "durable_objects": {
-    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]
+    "bindings": [
+      { "name": "QUOTA", "class_name": "Quota" },
+      // Secret Santa de Jules: one instance, data deleted on 31 Dec 2026 (worker/secret-santa.ts)
+      { "name": "SANTA", "class_name": "SecretSanta" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Quota"] },
+    { "tag": "v2", "new_sqlite_classes": ["SecretSanta"] }
+  ],
   "observability": { "enabled": true }
   // At cutover, once the zone is on Cloudflare (step 7 of CLOUDFLARE.md), add:
   // "routes": [

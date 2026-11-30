@@ -4,13 +4,16 @@
  * Static files (the home built by Vite + the Astro pages) are served by Workers Static Assets and never
  * reach this code. Only /api/* runs here (see run_worker_first in wrangler.jsonc): the AntBot chat relay,
  * a port of public/api/antbot.php with the same URL, limits and closed prompt, so the home page works
- * unchanged on OVH and on Cloudflare.
+ * unchanged on OVH and on Cloudflare; and the Secret Santa scores (/api/secret-santa.php, see secret-santa.ts).
  *
  * The OpenRouter key is a Worker secret (OPENROUTER_API_KEY). Quotas live in a Durable Object, one per
  * UTC day, instead of JSON files on disk.
  */
 import { DurableObject } from 'cloudflare:workers';
 import { SYSTEM_PROMPT } from './prompt';
+import { secretSanta, type SantaEnv } from './secret-santa';
+
+export { SecretSanta } from './secret-santa';
 
 const MAX_MSG_CHARS = 280; // one visitor message
 const MAX_HISTORY = 6; // previous turns sent back as context
@@ -21,9 +24,11 @@ const IP_DAILY = 50; // messages per visitor per day
 const GLOBAL_DAILY = 600; // messages for the whole site per day
 const MODELS = ['google/gemini-3.1-flash-lite', 'openai/gpt-6-luna', 'deepseek/deepseek-v4.1-flash'];
 const ALLOWED_ORIGINS = ['https://antoinedumont.fr', 'https://www.antoinedumont.fr', 'http://localhost:5173', 'http://localhost:4173', 'http://localhost:8787'];
+/** The Secret Santa page is also served from julesdumont.lol (Vercel), which proxies /api/secret-santa.php here. */
+const SANTA_ORIGINS = ['https://julesdumont.lol', 'https://www.julesdumont.lol'];
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
-export interface Env {
+export interface Env extends SantaEnv {
   ASSETS: Fetcher;
   QUOTA: DurableObjectNamespace<Quota>;
   OPENROUTER_API_KEY?: string;
@@ -72,8 +77,8 @@ async function sha256(s: string): Promise<string> {
 }
 
 /** Same-origin requests are always allowed (covers the *.workers.dev preview URLs), plus the list above. */
-function originOk(req: Request, url: URL): boolean {
-  const allowed = [...ALLOWED_ORIGINS, url.origin];
+function originOk(req: Request, url: URL, extra: string[] = []): boolean {
+  const allowed = [...ALLOWED_ORIGINS, ...extra, url.origin];
   const origin = req.headers.get('Origin') ?? '';
   if (origin !== '') return allowed.includes(origin);
   const ref = req.headers.get('Referer') ?? '';
@@ -147,6 +152,14 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/api/antbot.php' || url.pathname === '/api/antbot') return antbot(req, env, url);
+    if (url.pathname === '/api/secret-santa.php') {
+      try {
+        const r = await secretSanta(req, env, () => originOk(req, url, SANTA_ORIGINS));
+        return json(r.status, r.body);
+      } catch {
+        return json(503, { ok: false, error: 'off' }); // never leak a stack or a path
+      }
+    }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not found' });
     return env.ASSETS.fetch(req);
   },
