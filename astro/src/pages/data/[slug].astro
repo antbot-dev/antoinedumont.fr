@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { describe, rowCount, SITE } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('datasets')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const slug = entry.id;
+const meta = describe(entry.body ?? '');
+const rows = rowCount(slug);
+const { Content } = await render(entry);
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Dataset', name: meta.title, description: meta.summary,
+  url: `${SITE}/data/${slug}/`, license: 'https://creativecommons.org/licenses/by/4.0/',
+  creator: { '@type': 'Person', name: 'Antoine Dumont', url: `${SITE}/` },
+  ...(meta.lastVerified && { dateModified: meta.lastVerified }),
+  distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/${slug}.csv` }],
+};
+---
+<Base title={`${meta.title} · Open dataset`} description={meta.summary.slice(0, 160)} path={`/data/${slug}/`} jsonld={jsonld}>
+  <p><a href={`/data/${slug}.csv`} class="btn">Download CSV ({rows} rows)</a></p>
+  <Content />
+</Base>
