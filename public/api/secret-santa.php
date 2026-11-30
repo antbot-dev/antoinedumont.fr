@@ -18,9 +18,9 @@ const EVENTS          = ['code_ok', 'revealed'];
 const MS_MIN          = 5000;
 const MS_MAX          = 3600000;
 const MAX_BODY        = 1024;      // bytes
-const PER_MINUTE      = 30;        // requests per IP
+const PER_MINUTE      = 60;        // requests per IP (julesdumont.lol arrives through Vercel's proxy)
 const SANTA_END       = 1798754400; // 2026-12-31T22:00:00Z (23:00 Paris)
-const ALLOWED_ORIGINS = ['https://antoinedumont.fr', 'https://www.antoinedumont.fr', 'http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:8099'];
+const ALLOWED_ORIGINS = ['https://antoinedumont.fr', 'https://www.antoinedumont.fr', 'http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:8099', 'https://julesdumont.lol', 'https://www.julesdumont.lol'];
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

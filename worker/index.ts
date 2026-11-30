@@ -24,6 +24,8 @@ const IP_DAILY = 50; // messages per visitor per day
 const GLOBAL_DAILY = 600; // messages for the whole site per day
 const MODELS = ['google/gemini-3.1-flash-lite', 'openai/gpt-6-luna', 'deepseek/deepseek-v4.1-flash'];
 const ALLOWED_ORIGINS = ['https://antoinedumont.fr', 'https://www.antoinedumont.fr', 'http://localhost:5173', 'http://localhost:4173', 'http://localhost:8787'];
+/** The Secret Santa page is also served from julesdumont.lol (Vercel), which proxies /api/secret-santa.php here. */
+const SANTA_ORIGINS = ['https://julesdumont.lol', 'https://www.julesdumont.lol'];
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
 export interface Env extends SantaEnv {
@@ -75,8 +77,8 @@ async function sha256(s: string): Promise<string> {
 }
 
 /** Same-origin requests are always allowed (covers the *.workers.dev preview URLs), plus the list above. */
-function originOk(req: Request, url: URL): boolean {
-  const allowed = [...ALLOWED_ORIGINS, url.origin];
+function originOk(req: Request, url: URL, extra: string[] = []): boolean {
+  const allowed = [...ALLOWED_ORIGINS, ...extra, url.origin];
   const origin = req.headers.get('Origin') ?? '';
   if (origin !== '') return allowed.includes(origin);
   const ref = req.headers.get('Referer') ?? '';
@@ -152,7 +154,7 @@ export default {
     if (url.pathname === '/api/antbot.php' || url.pathname === '/api/antbot') return antbot(req, env, url);
     if (url.pathname === '/api/secret-santa.php') {
       try {
-        const r = await secretSanta(req, env, () => originOk(req, url));
+        const r = await secretSanta(req, env, () => originOk(req, url, SANTA_ORIGINS));
         return json(r.status, r.body);
       } catch {
         return json(503, { ok: false, error: 'off' }); // never leak a stack or a path

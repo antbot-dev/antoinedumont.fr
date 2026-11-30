@@ -14,7 +14,7 @@ const EVENTS = ['code_ok', 'revealed'];
 const MS_MIN = 5_000;
 const MS_MAX = 3_600_000;
 const MAX_BODY = 1024; // bytes
-const PER_MINUTE = 30; // requests per IP
+const PER_MINUTE = 60; // requests per IP (julesdumont.lol players all arrive through Vercel's proxy IPs)
 /** 31 Dec 2026, 23:00 Paris: every row is deleted and writes are refused after that. */
 export const SANTA_END = Date.UTC(2026, 11, 31, 22, 0, 0);
 
