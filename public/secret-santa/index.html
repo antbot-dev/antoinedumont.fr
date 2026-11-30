@@ -173,6 +173,7 @@ h1 em,#sceneTitle em{font-weight:normal;color:#9d432d;display:block}
     <button type="button" class="x" data-close aria-label="Fermer">✕</button>
     <h2 id="hello">Salut !</h2>
     <p>Entre ton code secret à 4 chiffres.</p>
+    <p class="small" id="hint"></p>
     <div class="code" id="codeBox"><input id="c0" inputmode="numeric" maxlength="1" aria-label="Chiffre 1"><input id="c1" inputmode="numeric" maxlength="1" aria-label="Chiffre 2"><input id="c2" inputmode="numeric" maxlength="1" aria-label="Chiffre 3"><input id="c3" inputmode="numeric" maxlength="1" aria-label="Chiffre 4"></div>
     <div class="err" id="err"></div>
     <button type="submit" class="btn">Ouvrir mon cadeau</button>
@@ -355,7 +356,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 const ins=[0,1,2,3].map(i=>$("c"+i));
 ins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,"").slice(-1);if(el.value&&i<3)ins[i+1].focus();if(ins.every(x=>x.value))$("codeForm").requestSubmit()};el.onkeydown=e=>{if(e.key==="Backspace"&&!el.value&&i>0)ins[i-1].focus()}});
 ins[0].addEventListener("paste",e=>{const v=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,4);if(v.length===4){e.preventDefault();v.split("").forEach((d,i)=>ins[i].value=d);$("codeForm").requestSubmit()}});
-function openCode(n){who=n;isTest=false;$("hello").textContent=`${EMO[n]} Salut ${n} !`;ins.forEach(x=>x.value="");$("err").textContent="";show("scrCode");setTimeout(()=>ins[0].focus(),60)}
+const HINT=n=>n==="Pierre"?"💡 Indice : ton année de naissance.":"💡 Indice : ta date de naissance, le jour puis le mois (0703 pour le 7 mars).";
+function openCode(n){who=n;isTest=false;$("hello").textContent=`${EMO[n]} Salut ${n} !`;$("hint").textContent=HINT(n);ins.forEach(x=>x.value="");$("err").textContent="";show("scrCode");setTimeout(()=>ins[0].focus(),60)}
 let checking=false;
 $("codeForm").onsubmit=async e=>{e.preventDefault();if(checking)return;const code=ins.map(x=>x.value).join("");
   if(code.length!==4)return;audio();checking=true;$("err").textContent="Vérification…";ins.forEach(x=>x.disabled=true);
