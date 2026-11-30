@@ -1,0 +1,43 @@
+# Antoine Dumont
+
+> Antoine Dumont is a Paris-based Head of Marketing & Applied AI at Go1. He builds B2B SaaS pipeline engines and AI agents that run in production.
+
+antoinedumont.fr is a one-page personal site. The sections below are anchors on that page. Facts here match what the page says; anything not stated here or on the page should not be assumed.
+
+## Key facts
+
+- Name: Antoine Dumont, based in Paris, France.
+- Current role (2022 to today): Head of Marketing at Go1 (learning SaaS), leading Marketing and SDR for SEMEA. Owns about $1M of pipeline generated per month for sales.
+- Previous role (2017 to 2022): Chief Marketing Officer at Coorpacademy (B2B SaaS corporate learning), through its acquisition by Go1. ARR grew from 1M to 10M in five years.
+- 2012 to 2017: Digital Marketing Manager / Acquisition Lead at Laureate (higher education).
+- 2001 to 2012: digital projects, traffic acquisition and startups (VENISE, Kohdao, co-founder of TMTbourse); campaigns for brands including NetApp and IKEA France.
+- 15+ years in B2B SaaS growth. 14k+ followers on LinkedIn, where he writes about AI, tech and GTM.
+- Education: ESIEA, engineering degree (1999 to 2004); Montpellier Business School, MBA in Marketing (2004 to 2005).
+- Builds and runs AntBot (antbot.dev), his own AI agent harness: agents with skills, tools, memory, evals and guardrails, used for his GTM workflows.
+
+## Site
+
+- [Home](https://antoinedumont.fr/): who Antoine is, in one page.
+- [The allbound GTM engine](https://antoinedumont.fr/#engine): inbound, outbound, events and content in one loop, with GTM AI agents that research, score and follow up before sales takes over.
+- [Current focus](https://antoinedumont.fr/): applied AI agents, revenue marketing, GTM systems and small marketing teams that ship weekly.
+- [AntBot agent harness](https://antoinedumont.fr/#ai): the harness he runs every day, and a live chat with AntBot on a closed scope.
+- [Core skills](https://antoinedumont.fr/#skills): AI systems (agentic workflows, Claude and GPT APIs, MCP, RAG, evals), growth and demand (ABM, SEO and GEO, lifecycle), RevOps and data (Salesforce, attribution, lead scoring), build and ship (TypeScript, React, Python).
+- [Selected work](https://antoinedumont.fr/#work): AntBot Podcast, the Go1 allbound GTM engine, education programs at scale.
+- [Track record](https://antoinedumont.fr/#experience): roles from 2001 to today, with dates and results.
+- [Contact](https://antoinedumont.fr/#contact): email and LinkedIn.
+
+## Elsewhere
+
+- [AntBot](https://antbot.dev/): his AI agent harness.
+- [AntBot Podcast](https://antbot.dev/podcast/): a personalized 5-minute AI briefing delivered in WhatsApp every morning.
+- [LinkedIn](https://fr.linkedin.com/in/antoine-dumont): profile and posts on AI, tech and GTM.
+- [AI & Tech Trends newsletter](https://www.linkedin.com/newsletters/ai-tech-trends-2024-7008752675219513344/): his LinkedIn newsletter.
+
+## Optional
+
+- [Open datasets](https://github.com/antbot-dev/antoinedumont.fr/tree/main/datasets): CSV files under CC BY 4.0, one source URL per row: AI adoption in France vs the EU (Eurostat), a GTM AI tools tracker, and open agent-skill repos.
+
+## Contact
+
+- Email: antoine.dumont@outlook.com
+- LinkedIn: https://fr.linkedin.com/in/antoine-dumont
