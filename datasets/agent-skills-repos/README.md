@@ -1,6 +1,6 @@
 # Agent skills repos for marketing, SEO and video
 
-last-verified: 2026-11-23 · ttl-days: 31 · refresh: monthly; new rows come from the skills watch
+last-verified: 2026-12-01 · ttl-days: 31 · refresh: monthly; new rows come from the skills watch
 
 Open repositories of agent skills (SKILL.md format, usable with Claude Code, Codex, Cursor, OpenClaw and others)
 that were read and rated for GTM work: what they cover, their licence as GitHub detects it, and whether they are
