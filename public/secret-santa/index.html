@@ -147,6 +147,10 @@ h1 em,#sceneTitle em{font-weight:normal;color:#9d432d;display:block}
 .letter .hand{font-size:clamp(13px,5.4cqi,24px);line-height:1.45;text-wrap:balance}
 .hand span{display:block}
 @media(max-width:660px){.letter .postmark{top:9px}.letter .dedication{margin-bottom:17px}}
+.coal{position:absolute;z-index:2;width:clamp(14px,1.6vw,20px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:40% 55% 45% 60%;background:radial-gradient(circle at 45% 40%,#ffd27a 0,#ff7a1a 30%,#7a1e08 62%,#1a0d07 100%);box-shadow:0 0 6px #ff8a2a;opacity:.85;animation:ember 2.6s ease-in-out infinite;cursor:pointer;display:block}
+.coal:hover,.coal:focus-visible{opacity:1;box-shadow:0 0 14px 4px #ffb347;outline:none}
+@keyframes ember{50%{box-shadow:0 0 2px #ff8a2a;filter:brightness(.75)}}
+@media(prefers-reduced-motion:reduce){.coal{animation:none}}
 </style></head><body><main id="album">
   <section class="postcard" id="cover" aria-labelledby="coverTitle">
     <div class="print" role="img" aria-label="Le palais de l’Île à Annecy sous la neige"></div>
@@ -163,6 +167,7 @@ h1 em,#sceneTitle em{font-weight:normal;color:#9d432d;display:block}
     <header class="scenehead"><div><p class="dedication">Souvenir d’Annecy</p><h2 id="sceneTitle" tabindex="-1">Secret Santa <em>de Jules</em></h2></div>
       <button id="refold" class="back">Replier la carte</button></header>
     <div class="landscape"><div class="art" role="img" aria-label="Un sapin en papier découpé dans un chalet face au lac d’Annecy, sous la neige"><canvas aria-hidden="true"></canvas></div>
+      <a class="coal" id="coal" href="pierre/" aria-label="Un morceau de charbon"></a>
       <div class="presents" id="presents" role="group" aria-label="Les cadeaux des invités"></div>
     </div>
     <div class="caption"><p>Touche le cadeau qui porte ton emoji.</p><div><button class="link" id="rankBtn">Classement</button><span aria-hidden="true"> · </span><button class="link" id="testBtn">Mode test</button></div></div>
@@ -641,5 +646,20 @@ flush();loadSeals();
   new ResizeObserver(restart).observe(room);
   motion.addEventListener("change",restart);
   document.addEventListener("visibilitychange",restart);
+}
+</script><script>
+/* Pierre's gift: a lump of coal hidden in the hearth (his thesis was on the coal market in 1914-1921). */
+{
+  const coal=document.getElementById("coal"),art=document.querySelector(".art"),land=coal&&coal.parentElement;
+  const IW=1536,IH=1024,X=192,Y=708; // the coal, in the chalet picture's own pixels
+  function place(){
+    if(!land||!land.offsetWidth)return;
+    const W=land.clientWidth,H=land.clientHeight,k=Math.max(W/IW,H/IH),w=IW*k,h=IH*k;
+    const [px,py]=getComputedStyle(art).backgroundPosition.split(" ").map(v=>parseFloat(v)/100);
+    let x=(W-w)*px+X*k,y=(H-h)*py+Y*k;
+    if(x<14){x=14;y=H*.8} // phone: the hearth is cropped out, so a lump has rolled onto the floor
+    coal.style.left=x+"px";coal.style.top=y+"px";
+  }
+  if(land){new ResizeObserver(place).observe(land);place()}
 }
 </script></body></html>

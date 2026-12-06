@@ -3,20 +3,22 @@
 <title>Le cadeau de Pierre</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, hushed and warm: a gift unwrapped by one person
    IDEA a cathedral stained-glass window with three lancets; each lit lancet is one outing
    PICTURE the window, large, dark at first, panes light up as Pierre touches them
    COLOUR night nave #0d1430, ruby #c8243c, cobalt #2f5bd8, gold #f2b632, emerald #1f9d6b
-   TYPE Cinzel (carved-stone capitals, titles only) + Figtree
+   TYPE Georgia titles with a terracotta italic, like the Annecy card (Secret Santa) + Figtree
    LAYOUT laptop: window left, choice card right; phone: title, window, card */
-:root{color-scheme:dark;--bg:#0d1430;--bg2:#141d42;--ink:#f3eee2;--soft:#b9bdd3;--gold:#f2b632;--ruby:#c8243c;--cob:#2f5bd8;--em:#1f9d6b;--lead:#070a18}
+:root{color-scheme:dark;--bg:#0d241c;--bg2:#163629;--ink:#f3eee2;--soft:#c9d6c4;--gold:#f2b632;--ruby:#c8243c;--cob:#2f5bd8;--em:#1f9d6b;--lead:#06130e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:radial-gradient(ellipse at 30% 0%,#1c2758 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+body{background:radial-gradient(ellipse at 30% 0%,#24493a 0,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
 .wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;letter-spacing:.01em;margin:0 0 6px;color:var(--gold)}
+h1{font:400 clamp(34px,6vw,58px)/1  Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:0 0 10px;color:#f3e7cc}
+h1 em{color:#e9896b}
+.kicker{font:800 12px Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9896b;margin:0 0 8px}
 .lead{color:var(--soft);margin:0 0 22px;max-width:60ch}
 .grid{display:grid;gap:clamp(20px,4vw,48px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
 .fig{position:relative;aspect-ratio:3/3.6;max-height:78svh;margin-inline:auto;width:100%}
@@ -30,21 +32,21 @@ h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;letter-spacing:.01em;
 .lancet:focus-visible .frame{stroke:#fff;stroke-width:5}
 .lancet.locked{cursor:default}
 .hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;color:var(--soft);font-size:14px;pointer-events:none}
-.card{background:var(--bg2);border:1px solid #2a3570;border-radius:18px;padding:clamp(18px,3vw,28px);min-height:340px}
-.card h2{font:700 clamp(24px,3.4vw,32px)/1.1 Cinzel,Georgia,serif;margin:0 0 8px}
+.card{background:var(--bg2);border:1px solid #2f5646;border-radius:18px;padding:clamp(18px,3vw,28px);min-height:340px}
+.card h2{font:700 clamp(24px,3.4vw,32px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px}
 .card .kind{color:var(--gold);font-weight:800;font-size:14px;margin:0 0 4px}
 .card p{margin:0 0 12px}
 .facts{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
 .facts li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
 .facts b{font-weight:600}
 .dates{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.dates span{border:1px solid #3a4785;border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.dates span{border:1px solid #41705c;border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
 .btn{font:800 16px Figtree,sans-serif;border:0;border-radius:12px;padding:14px 20px;background:var(--gold);color:#1a1206;cursor:pointer;min-height:48px}
 .btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid #3a4785}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #41705c}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.tabs button{font:600 14px Figtree,sans-serif;border-radius:999px;border:1px solid #3a4785;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer;min-height:40px}
+.tabs button{font:600 14px Figtree,sans-serif;border-radius:999px;border:1px solid #41705c;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer;min-height:40px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs button:disabled{opacity:.45;cursor:default}
 .empty{color:var(--soft)}
@@ -53,20 +55,20 @@ h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;letter-spacing:.01em;
 .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg2);transform:translateY(-50%)}
 .ticket::before{left:-11px}.ticket::after{right:-11px}
 .ticket small{font-weight:800;letter-spacing:.04em;color:#8a5a0a}
-.ticket h3{font:700 clamp(22px,3vw,28px)/1.1 Cinzel,Georgia,serif;margin:4px 0 8px}
+.ticket h3{font:700 clamp(22px,3vw,28px)/1.1 Georgia,"Times New Roman",serif;margin:4px 0 8px}
 .ticket p{margin:0 0 6px}
 .note{color:var(--soft);font-size:13px;margin-top:22px}
 #fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.fig{max-width:460px;aspect-ratio:3/3.3}}
 @media(prefers-reduced-motion:reduce){.lancet .glass,.lancet .halo{transition:none}}
 /* ---------- archive gate ---------- */
-.gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#1c2758 0,#0a1026 70%);overflow:auto;transition:opacity .9s,visibility .9s}
+.gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#24493a 0,#0b1f18 72%);overflow:auto;transition:opacity .9s,visibility .9s}
 .gate.open{opacity:0;visibility:hidden}
 .folder{position:relative;width:min(560px,100%);background:#efe4c8;color:#2a2114;border-radius:6px 18px 6px 6px;padding:clamp(22px,4vw,34px);box-shadow:0 30px 80px #0009,inset 0 0 60px #c9b48a66;transition:transform .9s cubic-bezier(.6,-.2,.7,1)}
 .gate.open .folder{transform:translateY(-120vh) rotate(-6deg)}
 .folder::before{content:"";position:absolute;top:-16px;left:28px;width:150px;height:18px;background:#e2d3ae;border-radius:8px 8px 0 0}
 .cote{font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#7a5f30;text-transform:uppercase;border-bottom:1px dashed #b59c6c;padding-bottom:10px;margin:0 0 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.folder h2{font:700 clamp(22px,4vw,30px)/1.1 Cinzel,Georgia,serif;margin:0 0 12px;color:#5a1420}
+.folder h2{font:700 clamp(22px,4vw,30px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 12px;color:#5a1420}
 .folder p{margin:0 0 12px}
 .folder .riddle{font:500 16px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#f8f1de;border-left:4px solid #c8243c;padding:12px 14px;border-radius:4px}
 .codebox{display:flex;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
@@ -76,7 +78,7 @@ h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;letter-spacing:.01em;
 .gmsg{min-height:1.6em;font-weight:600;color:#8a2a1c}
 .shake{animation:shk .4s}
 @keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.stamp{position:absolute;right:22px;bottom:70px;font:700 22px Cinzel,serif;color:#c8243c;border:4px solid #c8243c;border-radius:8px;padding:4px 12px;transform:rotate(-12deg) scale(3);opacity:0;pointer-events:none;mix-blend-mode:multiply}
+.stamp{position:absolute;right:22px;bottom:70px;font:700 22px Georgia,serif;color:#c8243c;border:4px solid #c8243c;border-radius:8px;padding:4px 12px;transform:rotate(-12deg) scale(3);opacity:0;pointer-events:none;mix-blend-mode:multiply}
 .stamp.on{animation:stp .45s cubic-bezier(.3,1.6,.6,1) forwards}
 @keyframes stp{to{transform:rotate(-12deg) scale(1);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.folder,.gate{transition:none}.stamp.on{animation:none;opacity:.9;transform:rotate(-12deg)}}
@@ -85,18 +87,19 @@ h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;letter-spacing:.01em;
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
   <div class="folder" id="folder">
-    <p class="cote"><span>Fonds A. Dumont · Carton 1918-1919</span><span>Communicable : P. Chancerel</span></p>
+    <p class="cote"><span>Carton 1914-1921 · <b id="piece">Pièce 1/2</b></span><span>Communicable : P. Chancerel</span></p>
     <h2 id="gt">Dossier scellé</h2>
-    <p>Pierre, ce carton contient ton cadeau. Il ne s'ouvre qu'avec un code à quatre chiffres. Un archiviste de la Grande Guerre devrait s'en sortir.</p>
-    <p class="riddle">Ton mémoire part du jour où les canons se taisent, à une heure bien ronde. Garde l'heure.<br>Il va jusqu'à la paix, signée dans une galerie pleine de miroirs. Garde le jour.<br>L'heure, puis le jour.</p>
-    <form class="codebox" id="gform" autocomplete="off"><input id="gcode" inputmode="numeric" maxlength="4" pattern="[0-9]*" aria-label="Code à quatre chiffres" placeholder="····"><button class="btn" type="submit">Ouvrir le carton</button></form>
+    <p>Pierre, ce carton contient ton cadeau. Il est fermé par deux scellés, chacun avec un code à quatre chiffres. Un archiviste de la Grande Guerre devrait s'en sortir.</p>
+    <p class="riddle" id="riddle"></p>
+    <form class="codebox" id="gform" autocomplete="off"><input id="gcode" inputmode="numeric" maxlength="4" pattern="[0-9]*" aria-label="Code à quatre chiffres" placeholder="····"><button class="btn" type="submit" id="gbtn">Briser le scellé</button></form>
     <p class="gmsg" id="gmsg" aria-live="polite"></p>
     <div class="stamp" id="stamp">Déclassifié</div>
   </div>
 </div>
 <div class="wrap">
-  <h1>Pierre, ton cadeau</h1>
-  <p class="lead">Une journée à deux, entre deux de tes activités. Trois vitraux, trois sorties. Touche chaque vitrail pour l'allumer, puis choisis celle qui te fait envie.</p>
+  <p class="kicker">Souvenir d’Annecy · pièce d’archive</p>
+  <h1>Pierre, <em>ton cadeau</em></h1>
+  <p class="lead">Une journée rien que pour toi et Marie. Trois vitraux, trois sorties. Touche chaque vitrail pour l'allumer, puis choisis celle qui te fait envie.</p>
   <div class="grid">
     <div class="fig" id="fig"><svg id="win" viewBox="0 0 600 720" role="group" aria-label="Le vitrail aux trois sorties"></svg><div class="hint" id="hint">Touche un vitrail</div></div>
     <section class="card" id="card" aria-live="polite"></section>
@@ -141,11 +144,11 @@ function icon(kind,cx,cy){
     for(let k=0;k<5;k++)s+=`<rect x="${cx-34+k*8}" y="${cy+30-k*16}" width="${68-k*8}" height="12" fill="#e9c98a" stroke="var(--lead)" stroke-width="2"/>`;
     return s+`<circle cx="${cx}" cy="${cy-56}" r="9" fill="#f2b632" stroke="var(--lead)" stroke-width="3"/>`}
   if(kind==="crown"){return `<path d="M${cx-44} ${cy+26} L${cx-48} ${cy-24} L${cx-22} ${cy} L${cx} ${cy-40} L${cx+22} ${cy} L${cx+48} ${cy-24} L${cx+44} ${cy+26}Z" fill="#f2b632" stroke="var(--lead)" stroke-width="3" stroke-linejoin="round"/><rect x="${cx-46}" y="${cy+26}" width="92" height="14" rx="3" fill="#e9c98a" stroke="var(--lead)" stroke-width="3"/>`+[[-48,-24],[0,-40],[48,-24]].map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy-6}" r="7" fill="#c8243c" stroke="var(--lead)" stroke-width="2.5"/>`).join("")+`<circle cx="${cx}" cy="${cy+33}" r="4" fill="#2f5bd8"/>`}
-  return `<circle cx="${cx}" cy="${cy}" r="40" fill="#fff6dc" stroke="var(--lead)" stroke-width="3"/><text x="${cx}" y="${cy+18}" text-anchor="middle" font-family="Cinzel,serif" font-size="52" font-weight="700" fill="#2f5bd8">?</text>`}
+  return `<circle cx="${cx}" cy="${cy}" r="40" fill="#fff6dc" stroke="var(--lead)" stroke-width="3"/><text x="${cx}" y="${cy+18}" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="700" fill="#2f5bd8">?</text>`}
 function drawWindow(){
   let defs="<defs>",body="";
   // stone surround
-  body+=`<path d="M${x0-34} ${base+30} V${top+40} Q${x0-34} ${top-120} ${W/2} ${top-150} Q${W-x0+34} ${top-120} ${W-x0+34} ${top+40} V${base+30} Z" fill="#1b2350" stroke="#2a3570" stroke-width="2"/>`;
+  body+=`<path d="M${x0-34} ${base+30} V${top+40} Q${x0-34} ${top-120} ${W/2} ${top-150} Q${W-x0+34} ${top-120} ${W-x0+34} ${top+40} V${base+30} Z" fill="#123024" stroke="#2f5646" stroke-width="2"/>`;
   // rose window above
   body+=`<g opacity=".9">`;for(let k=0;k<12;k++){const a=k*Math.PI/6;body+=`<circle cx="${W/2+Math.cos(a)*30}" cy="${top-60+Math.sin(a)*30}" r="13" fill="${["#c8243c","#2f5bd8","#f2b632"][k%3]}" fill-opacity=".55" stroke="var(--lead)" stroke-width="3"/>`}
   body+=`<circle cx="${W/2}" cy="${top-60}" r="12" fill="#f2b632" stroke="var(--lead)" stroke-width="3"/></g>`;
@@ -154,9 +157,9 @@ function drawWindow(){
     body+=`<g class="lancet${o.locked?" locked":""}" data-i="${i}" tabindex="0" role="button" aria-label="${o.locked?"Vitrail pas encore allumé":"Allumer : "+o.title}">
       <ellipse class="halo" cx="${x+lanW/2}" cy="${(y+base)/2}" rx="${lanW*1.1}" ry="${(base-y)*.75}" fill="url(#h${i})"/>
       <g class="glass" clip-path="url(#c${i})">${panes(x,lanW,y,o.hue)}${icon(o.icon,x+lanW/2,(y+base)/2-10)}</g>
-      <path class="frame" d="${d}" fill="none" stroke="#3a4785" stroke-width="8"/></g>`});
+      <path class="frame" d="${d}" fill="none" stroke="#41705c" stroke-width="8"/></g>`});
   // sill
-  body+=`<rect x="${x0-44}" y="${base+30}" width="${W-2*x0+88}" height="18" rx="4" fill="#232d63"/>`;
+  body+=`<rect x="${x0-44}" y="${base+30}" width="${W-2*x0+88}" height="18" rx="4" fill="#2f5646"/>`;
   svg.innerHTML=defs+"</defs>"+body;
   svg.querySelectorAll(".lancet").forEach(g=>{const go=()=>light(+g.dataset.i);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
 }
@@ -168,11 +171,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function tabs(){return `<div class="tabs">${OPTS.map((o,i)=>`<button data-t="${i}" aria-pressed="${current===i}" ${o.locked?"disabled":""}>${i+1}. ${esc(o.locked?"Bientôt":o.title)}</button>`).join("")}</div>`}
 function render(){
   if(chosen){const o=OPTS.find(x=>x.id===chosen);if(o){card.innerHTML=`<p class="kind">C'est décidé</p><h2>Bon choix, Pierre !</h2>
-    <div class="ticket"><small>BON POUR UNE JOURNÉE AVEC ANTOINE</small><h3>${esc(o.title)}</h3>
+    <div class="ticket"><small>BON POUR UNE JOURNÉE AVEC MARIE</small><h3>${esc(o.title)}</h3>
     ${o.facts.slice(0,3).map(f=>`<p>${f[0]} ${esc(f[1])}</p>`).join("")}${o.dates?`<p>📅 On choisit la date ensemble : ${o.dates.map(esc).join(", ")}</p>`:""}</div>
-    <p style="margin-top:16px">Montre cet écran à Antoine, il s'occupe de tout.</p><div class="row"><button class="btn ghost" id="undo">Finalement, je change d'avis</button></div>`;
+    <p style="margin-top:16px">Fais une capture et envoie-la à Antoine : il s'occupe de réserver. Toi, tu y vas avec Marie.</p><div class="row"><button class="btn ghost" id="undo">Finalement, je change d'avis</button></div>`;
     $("undo").onclick=()=>{chosen=null;save();paintLancets();render()};return}}
-  if(current===null){card.innerHTML=`<div class="empty"><strong>Trois vitraux sont éteints.</strong>Chacun cache une sortie avec Antoine. Touche le premier pour commencer.</div>`;return}
+  if(current===null){card.innerHTML=`<div class="empty"><strong>Trois vitraux sont éteints.</strong>Chacun cache une sortie avec Marie. Touche le premier pour commencer.</div>`;return}
   const o=OPTS[current];
   card.innerHTML=tabs()+`<p class="kind">${esc(o.kind)}</p><h2>${esc(o.title)}</h2><p>${esc(o.text)}</p>
    <ul class="facts">${o.facts.map(f=>`<li><span aria-hidden="true">${f[0]}</span><span>${esc(f[1])}</span></li>`).join("")}</ul>
@@ -190,20 +193,28 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
   const cols=["#c8243c","#2f5bd8","#f2b632","#1f9d6b","#fff6dc"],P=Array.from({length:120},()=>({x:w/2,y:h*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:6+Math.random()*8,c:cols[(Math.random()*5)|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));const t0=performance.now();
   (function fr(t){c.clearRect(0,0,w,h);for(const p of P){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.beginPath();c.moveTo(0,-p.s/2);c.lineTo(p.s/2,p.s/3);c.lineTo(-p.s/2,p.s/3);c.fill();c.restore()}if(t-t0<3000)requestAnimationFrame(fr);else c.clearRect(0,0,w,h)})(t0)}
 
-/* ---------- archive gate: code = hour of the Armistice, then day of the Treaty of Versailles ---------- */
-const GATE="1361a8c2576e98bf2ea91a257efcdb5725eb6f8f0c9ef482dbc19dcfe332f017";
-const HINTS=["Ce n'est pas ça. Relis bien : l'heure d'abord, puis le jour.","Indice : 11 novembre 1918… à quelle heure exactement ?","Dernier indice : galerie des Glaces, juin 1919. Quel jour ?"];
-let tries=0;
+/* ---------- archive gate: two seals. Codes are only stored as hashes; riddles use Pierre's own work. ---------- */
+const SEALS=[
+ {h:"e22ef5109646c975dbb813e1cda0e1d6b4fcd0465f8b0302aaceb4465fb360b3",
+  q:"Scellé n° 1 · Vincennes.<br>Il n'en reste qu'un exemplaire au monde, rangé dans un coffre du château de Vincennes. Pour son centenaire, tu l'as sorti et montré au public.<br>Six signatures au bas de sa dernière page. À quelle heure ont-elles été posées ?",
+  hints:["Raté. Attention : on ne demande pas l'heure où les canons se taisent.","Indice : dans le wagon, en forêt de Compiègne, bien avant le lever du jour.","Dernier indice : entre 5 h et 5 h 30. Les heures, puis les minutes."]},
+ {h:"5fe5edce5e2fa3b2856ab99ce17bd01a8551be433129f7a82dc87881c5e05db8",
+  q:"Scellé n° 2 · Le charbon.<br>Ce n'est pas un hasard si tu es entré par la cheminée. Tu as suivi le charbon français pendant des années, de la mobilisation jusqu'à bien après l'armistice.<br>En quelle année ta guerre du charbon s'arrête-t-elle ?",
+  hints:["Raté. Plus tard que 1918, et même que le traité de Versailles.","Indice : regarde la cote du carton, tout en haut.","Dernier indice : relis le titre de ta thèse, entre parenthèses."]}];
+let tries=0,step=0;
 const gate=$("gate");
-function openGate(anim){gate.classList.add("open");gate.setAttribute("aria-hidden","true");try{localStorage.setItem("pierre-open","1")}catch{}}
-try{if(localStorage.getItem("pierre-open")==="1")openGate(false)}catch{}
+function showSeal(){$("riddle").innerHTML=SEALS[step].q;$("piece").textContent=`Pièce ${step+1}/2`;$("gcode").value="";tries=0}
+function openGate(){gate.classList.add("open");gate.setAttribute("aria-hidden","true");try{localStorage.setItem("pierre-open","1")}catch{}}
+try{if(localStorage.getItem("pierre-open")==="1")openGate()}catch{}
+showSeal();
 async function digest(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 $("gcode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
-$("gform").addEventListener("submit",async e=>{e.preventDefault();const v=$("gcode").value;
-  if(v.length!==4){$("gmsg").textContent="Il faut quatre chiffres.";return}
-  if(await digest("pierre|"+v)===GATE){$("gmsg").style.color="#1f6b45";$("gmsg").textContent="Bravo, archiviste. Le carton s'ouvre…";$("stamp").classList.add("on");
-    setTimeout(()=>{openGate(true);confetti()},1100);return}
-  $("gmsg").textContent=HINTS[Math.min(tries,HINTS.length-1)];tries++;
+$("gform").addEventListener("submit",async e=>{e.preventDefault();const v=$("gcode").value,m=$("gmsg");
+  if(v.length!==4){m.textContent="Il faut quatre chiffres.";return}
+  if(await digest("pierre|"+v)===SEALS[step].h){m.style.color="#1f6b45";
+    if(step===0){m.textContent="Premier scellé brisé. Plus qu'un.";step=1;setTimeout(()=>{m.textContent="";m.style.color="";showSeal();$("gcode").focus()},1200);return}
+    m.textContent="Bravo, archiviste. Le carton s'ouvre…";$("stamp").classList.add("on");setTimeout(()=>{openGate();confetti()},1100);return}
+  const H=SEALS[step].hints;m.textContent=H[Math.min(tries,H.length-1)];tries++;
   const f=$("folder");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("gcode").select()});
 if(!gate.classList.contains("open"))setTimeout(()=>$("gcode").focus(),300);
 
