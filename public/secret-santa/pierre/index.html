@@ -73,6 +73,7 @@ h1 em{color:#e9896b}
 .folder .riddle{font:500 16px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#f8f1de;border-left:4px solid #c8243c;padding:12px 14px;border-radius:4px}
 .codebox{display:flex;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
 .codebox input{font:700 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;width:9.2ch;padding:10px 4px 10px 18px;border:2px solid #7a5f30;border-radius:10px;background:#fffaf0;color:#2a2114;text-align:center}
+.codebox input.word{font:700 22px Figtree,sans-serif;letter-spacing:.02em;width:12ch;padding:12px 14px;text-align:left}
 .codebox input:focus{outline:3px solid #f2b632;outline-offset:2px}
 .codebox .btn{background:#5a1420;color:#fff6dc}
 .gmsg{min-height:1.6em;font-weight:600;color:#8a2a1c}
@@ -89,9 +90,9 @@ h1 em{color:#e9896b}
   <div class="folder" id="folder">
     <p class="cote"><span>Carton 1914-1921 · <b id="piece">Pièce 1/2</b></span><span>Communicable : P. Chancerel</span></p>
     <h2 id="gt">Dossier scellé</h2>
-    <p>Pierre, ce carton contient ton cadeau. Il est fermé par deux scellés, chacun avec un code à quatre chiffres. Un archiviste de la Grande Guerre devrait s'en sortir.</p>
+    <p>Pierre, ce carton contient ton cadeau. Il est fermé par deux scellés, chacun avec sa question. Un archiviste de la Grande Guerre devrait s'en sortir.</p>
     <p class="riddle" id="riddle"></p>
-    <form class="codebox" id="gform" autocomplete="off"><input id="gcode" inputmode="numeric" maxlength="4" pattern="[0-9]*" aria-label="Code à quatre chiffres" placeholder="····"><button class="btn" type="submit" id="gbtn">Briser le scellé</button></form>
+    <form class="codebox" id="gform" autocomplete="off"><input id="gcode" inputmode="numeric" maxlength="4" aria-label="Code à quatre chiffres" placeholder="····"><button class="btn" type="submit" id="gbtn">Briser le scellé</button></form>
     <p class="gmsg" id="gmsg" aria-live="polite"></p>
     <div class="stamp" id="stamp">Déclassifié</div>
   </div>
@@ -198,20 +199,23 @@ const SEALS=[
  {h:"e22ef5109646c975dbb813e1cda0e1d6b4fcd0465f8b0302aaceb4465fb360b3",
   q:"Scellé n° 1 · Vincennes.<br>Il n'en reste qu'un exemplaire au monde, rangé dans un coffre du château de Vincennes. Pour son centenaire, tu l'as sorti et montré au public.<br>Six signatures au bas de sa dernière page. À quelle heure ont-elles été posées ?",
   hints:["Raté. Attention : on ne demande pas l'heure où les canons se taisent.","Indice : dans le wagon, en forêt de Compiègne, bien avant le lever du jour.","Dernier indice : entre 5 h et 5 h 30. Les heures, puis les minutes."]},
- {h:"5fe5edce5e2fa3b2856ab99ce17bd01a8551be433129f7a82dc87881c5e05db8",
-  q:"Scellé n° 2 · Le charbon.<br>Ce n'est pas un hasard si tu es entré par la cheminée. Tu as suivi le charbon français pendant des années, de la mobilisation jusqu'à bien après l'armistice.<br>En quelle année ta guerre du charbon s'arrête-t-elle ?",
-  hints:["Raté. Plus tard que 1918, et même que le traité de Versailles.","Indice : regarde la cote du carton, tout en haut.","Dernier indice : relis le titre de ta thèse, entre parenthèses."]}];
+ {h:["2cfaa5b14e13f64dc8fb01a843717bfa24ba86c075634ebec4dc25f009c9fc90","05873d23074010287b2493a127b1d3dc3e5936003af824d9348518f09dd69bbb"],word:true,
+  q:"Scellé n° 2 · Le charbon.<br>Ce n'est pas un hasard si tu es entré par la cheminée.<br>Je suis né d'une forêt engloutie, on m'appelle le pain noir de l'industrie. En 1918, on a noyé mes puits du Nord. Pour réparer, le traité signé dans la galerie des Glaces donne à la France les mines d'un bassin voisin, pour quinze ans.<br>Écris le nom de ce bassin.",
+  hints:["Raté. Cherche du côté des articles du traité de Versailles sur les mines.","Indice : un territoire confié à la Société des Nations jusqu'au plébiscite de 1935.","Dernier indice : sa capitale est une ville en « -bruck »."]}];
 let tries=0,step=0;
 const gate=$("gate");
-function showSeal(){$("riddle").innerHTML=SEALS[step].q;$("piece").textContent=`Pièce ${step+1}/2`;$("gcode").value="";tries=0}
+function showSeal(){const S=SEALS[step],c=$("gcode");$("riddle").innerHTML=S.q;$("piece").textContent=`Pièce ${step+1}/2`;c.value="";tries=0;
+  c.classList.toggle("word",!!S.word);c.inputMode=S.word?"text":"numeric";c.maxLength=S.word?24:4;c.placeholder=S.word?"Le bassin…":"····";c.setAttribute("aria-label",S.word?"Nom du bassin":"Code à quatre chiffres")}
+const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ").replace(/^(la |le |l'|bassin (de la |de |du )?)/,"").replace(/[^a-z]/g,"");
 function openGate(){gate.classList.add("open");gate.setAttribute("aria-hidden","true");try{localStorage.setItem("pierre-open","1")}catch{}}
 try{if(localStorage.getItem("pierre-open")==="1")openGate()}catch{}
 showSeal();
 async function digest(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-$("gcode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
-$("gform").addEventListener("submit",async e=>{e.preventDefault();const v=$("gcode").value,m=$("gmsg");
-  if(v.length!==4){m.textContent="Il faut quatre chiffres.";return}
-  if(await digest("pierre|"+v)===SEALS[step].h){m.style.color="#1f6b45";
+$("gcode").addEventListener("input",e=>{if(!SEALS[step].word)e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+$("gform").addEventListener("submit",async e=>{e.preventDefault();const S=SEALS[step],m=$("gmsg");let v=$("gcode").value;
+  if(S.word){v=norm(v);if(!v){m.textContent="Écris un nom.";return}}else if(v.length!==4){m.textContent="Il faut quatre chiffres.";return}
+  const d=await digest("pierre|"+v);
+  if([].concat(S.h).includes(d)){m.style.color="#1f6b45";
     if(step===0){m.textContent="Premier scellé brisé. Plus qu'un.";step=1;setTimeout(()=>{m.textContent="";m.style.color="";showSeal();$("gcode").focus()},1200);return}
     m.textContent="Bravo, archiviste. Le carton s'ouvre…";$("stamp").classList.add("on");setTimeout(()=>{openGate();confetti()},1100);return}
   const H=SEALS[step].hints;m.textContent=H[Math.min(tries,H.length-1)];tries++;
