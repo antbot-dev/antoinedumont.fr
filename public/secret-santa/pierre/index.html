@@ -243,7 +243,7 @@ let jokers=2;
 function phone(){return jokers<1?`<p class="call used">📞 Plus de joker</p>`:`<button type="button" class="call" id="call">📞 Appel à un ami (${jokers===2?"2 jokers":"dernier joker"})</button>`}
 function callFriend(){jokers--;let t=30;const c=$("call");c.disabled=true;c.classList.add("live");
   const tick=()=>{c.textContent=t>0?`📞 Pierre a ${t} s pour souffler UNE réponse`:"📞 Raccrochez !";if(t-->0)setTimeout(tick,1000);else setTimeout(()=>{if(c.isConnected){c.outerHTML=phone();const n=$("call");if(n)n.onclick=callFriend}},1500)};tick()}
-function showQuiz(){$("gform").hidden=true;$("riddle").innerHTML="Scellé n° 3 · La soutenance.<br>Pierre, passe le téléphone à Marie. Ce cadeau est aussi le sien, alors c'est elle qui ouvre le dernier scellé : cinq questions sur ta thèse, de plus en plus dures. À chaque erreur, un indice.<br>Marie, tu as deux jokers « appel à un ami ». Et l'ami, c'est Pierre.";
+function showQuiz(){$("gform").hidden=true;$("riddle").innerHTML="Scellé n° 3 · La soutenance.<br>Pierre, passe le téléphone à Marie. Ce cadeau est aussi le sien, alors c'est elle qui ouvre le dernier scellé : cinq questions sur ta thèse, de plus en plus dures. À chaque erreur, un indice.<br>Marie, Élise a le droit de t'aider. Et tu as deux jokers « appel à un ami » : l'ami, c'est Pierre.";
   const q=QUIZ[qi],Z=$("quiz");Z.hidden=false;
   Z.innerHTML=`${phone()}<p class="qt"><span>${q.t}</span><span class="dots">${QUIZ.map((_,k)=>`<i class="${k<qi?"on":""}"></i>`).join("")}</span></p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button type="button" data-k="${k}"><b>${"ABCD"[k]}</b><span>${o}</span></button>`).join("")}</div>`;
   const cb=$("call");if(cb)cb.onclick=callFriend;
