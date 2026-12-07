@@ -1,0 +1,76 @@
+/* Blog styles: same tokens as the home page (src/index.css at the repo root), reading-first layout. */
+:root {
+  --paper: #f3ede2; --paper-2: #ebe3d4; --ink: #1b1611; --ink-soft: #5f564b; --line: #d6cbb8;
+  --clay: #c2532c; --flame: #e8672e;
+  --display: "Figtree", "Avenir Next", "Helvetica Neue", sans-serif;
+  --body: "Figtree", "Avenir Next", -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap: 760px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16120e; --paper-2: #1f1913; --ink: #f1e9dc; --ink-soft: #b3a796; --line: #352c23;
+    --clay: #ee7a48; --flame: #ff8a4f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16120e; --paper-2: #1f1913; --ink: #f1e9dc; --ink-soft: #b3a796; --line: #352c23;
+  --clay: #ee7a48; --flame: #ff8a4f; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 18px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--clay); }
+:focus-visible { outline: 2px solid var(--flame); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); margin: .2em 0 .4em; }
+h2 { font-size: 1.6rem; margin: 2em 0 .6em; }
+h3 { font-size: 1.2rem; margin: 1.6em 0 .4em; }
+.kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--clay); margin: 0; }
+.meta { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.mark { font-family: var(--display); font-weight: 700; font-size: 19px; text-decoration: none; white-space: nowrap; }
+.mark i { font-style: normal; color: var(--flame); }
+.top nav { display: flex; align-items: center; gap: 18px; font-size: 15px; }
+.top nav a { text-decoration: none; }
+.pill { border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; }
+
+main { padding: 48px 0 72px; min-height: 60vh; }
+.intro { color: var(--ink-soft); font-size: 1.1rem; max-width: 60ch; }
+
+.posts { list-style: none; padding: 0; margin: 40px 0 0; }
+.posts li { border-top: 1px solid var(--line); padding: 24px 0; }
+.posts h2 { margin: .2em 0; font-size: 1.4rem; }
+.posts h2 a { text-decoration: none; }
+.posts p { margin: .3em 0 0; color: var(--ink-soft); }
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 24px; color: var(--ink-soft); margin-top: 40px; }
+
+/* Article: the answer box is the passage we want AI assistants to quote. */
+.answer { background: var(--paper-2); border-left: 3px solid var(--flame); border-radius: 0 12px 12px 0; padding: 18px 22px; margin: 28px 0; }
+.answer .q { font-weight: 700; margin: 0 0 .4em; }
+.answer p { margin: 0; }
+.takeaways { padding-left: 1.2em; }
+.takeaways li { margin: .3em 0; }
+.prose img { max-width: 100%; height: auto; border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .95rem; display: block; overflow-x: auto; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+.prose blockquote { margin: 1.4em 0; padding-left: 18px; border-left: 2px solid var(--line); color: var(--ink-soft); }
+.prose code { font-family: var(--mono); font-size: .88em; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+.prose pre { background: var(--paper-2); padding: 16px; border-radius: 8px; overflow-x: auto; }
+.prose pre code { background: none; padding: 0; }
+.faq dt { font-weight: 700; margin-top: 1em; }
+.faq dd { margin: .3em 0 0; }
+.sources { font-size: .95rem; }
+.author { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 20px; font-size: .95rem; color: var(--ink-soft); }
+
+.foot { border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+.foot .wrap { padding-top: 20px; padding-bottom: 32px; }
