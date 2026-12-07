@@ -1,0 +1,63 @@
+name: Deploy to Cloudflare
+
+# Builds the home (Vite) + the Astro pages into dist/ and deploys them with the AntBot Worker.
+# Runs alongside "Deploy to OVH" until the cutover (see CLOUDFLARE.md); until the domain is attached,
+# the site only answers on its *.workers.dev URL.
+# Secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   token with the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID  the account id shown in the Cloudflare dashboard
+#   OPENROUTER_API_KEY     already there for OVH; pushed as a Worker secret on each deploy
+#   SECRET_SANTA_ADMIN_TOKEN  optional, Secret Santa reset token; pushed as a Worker secret on each deploy
+# Without CLOUDFLARE_API_TOKEN the job only builds, so this workflow never breaks main.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            astro/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck:worker
+      - run: npm run build:cf
+
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SECRET_SANTA_ADMIN_TOKEN: ${{ secrets.SECRET_SANTA_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN is not set yet: built only, nothing deployed"
+            exit 0
+          fi
+          npx wrangler deploy
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            printf '%s' "$OPENROUTER_API_KEY" | npx wrangler secret put OPENROUTER_API_KEY
+          else
+            echo "::warning::OPENROUTER_API_KEY is not set, the AntBot chat will use scripted replies"
+          fi
+          if [ -n "$SECRET_SANTA_ADMIN_TOKEN" ]; then
+            printf '%s' "$SECRET_SANTA_ADMIN_TOKEN" | npx wrangler secret put SECRET_SANTA_ADMIN_TOKEN
+          else
+            echo "::notice::SECRET_SANTA_ADMIN_TOKEN is not set, the Secret Santa reset is off"
+          fi

@@ -28,3 +28,7 @@ output
 # AntBot relay: key and endpoint override are written at deploy time / local tests only
 public/api/.htantbot_*
 public/api/data/
+
+# Cloudflare local secrets and state
+.dev.vars
+.wrangler

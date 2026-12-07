@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le cadeau de Pierre</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and warm: a gift unwrapped by one person
+   IDEA a cathedral stained-glass window with three lancets; each lit lancet is one outing
+   PICTURE the window, large, dark at first, panes light up as Pierre touches them
+   COLOUR night nave #0d1430, ruby #c8243c, cobalt #2f5bd8, gold #f2b632, emerald #1f9d6b
+   TYPE Georgia titles with a terracotta italic, like the Annecy card (Secret Santa) + Figtree
+   LAYOUT laptop: window left, choice card right; phone: title, window, card */
+:root{color-scheme:dark;--bg:#0d241c;--bg2:#163629;--ink:#f3eee2;--soft:#c9d6c4;--gold:#f2b632;--ruby:#c8243c;--cob:#2f5bd8;--em:#1f9d6b;--lead:#06130e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 30% 0%,#24493a 0,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:400 clamp(34px,6vw,58px)/1  Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:0 0 10px;color:#f3e7cc}
+h1 em{color:#e9896b}
+.kicker{font:800 12px Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9896b;margin:0 0 8px}
+.lead{color:var(--soft);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;gap:clamp(20px,4vw,48px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+.fig{position:relative;aspect-ratio:3/3.6;max-height:78svh;margin-inline:auto;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lancet{cursor:pointer;outline:none}
+.lancet .glass{transition:opacity .6s,filter .6s;opacity:.28;filter:saturate(.35) brightness(.7)}
+.lancet.lit .glass{opacity:1;filter:none}
+.lancet .halo{opacity:0;transition:opacity .6s}
+.lancet.lit .halo{opacity:.9}
+.lancet.sel .frame{stroke:var(--gold);stroke-width:6}
+.lancet:focus-visible .frame{stroke:#fff;stroke-width:5}
+.lancet.locked{cursor:default}
+.hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;color:var(--soft);font-size:14px;pointer-events:none}
+.card{background:var(--bg2);border:1px solid #2f5646;border-radius:18px;padding:clamp(18px,3vw,28px);min-height:340px}
+.card h2{font:700 clamp(24px,3.4vw,32px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px}
+.card .kind{color:var(--gold);font-weight:800;font-size:14px;margin:0 0 4px}
+.card p{margin:0 0 12px}
+.facts{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.facts li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.facts b{font-weight:600}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.dates span{border:1px solid #41705c;border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.btn{font:800 16px Figtree,sans-serif;border:0;border-radius:12px;padding:14px 20px;background:var(--gold);color:#1a1206;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #41705c}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{font:600 14px Figtree,sans-serif;border-radius:999px;border:1px solid #41705c;background:transparent;color:var(--soft);padding:8px 14px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:disabled{opacity:.45;cursor:default}
+.empty{color:var(--soft)}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.ticket{position:relative;background:linear-gradient(135deg,#fff6dc,#f2d58c);color:#24180a;border-radius:16px;padding:22px 22px 18px;margin-top:6px;box-shadow:0 0 0 2px #f2b63255}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg2);transform:translateY(-50%)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket small{font-weight:800;letter-spacing:.04em;color:#8a5a0a}
+.ticket h3{font:700 clamp(22px,3vw,28px)/1.1 Georgia,"Times New Roman",serif;margin:4px 0 8px}
+.ticket p{margin:0 0 6px}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.fig{max-width:460px;aspect-ratio:3/3.3}}
+@media(prefers-reduced-motion:reduce){.lancet .glass,.lancet .halo{transition:none}}
+/* ---------- archive gate ---------- */
+.gate{position:fixed;inset:0;z-index:5;display:flex;padding:28px 16px 16px;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 20%,#24493a 0,#0b1f18 72%);overflow:auto;transition:opacity .9s,visibility .9s}
+.gate.open{opacity:0;visibility:hidden}
+.folder{position:relative;margin:auto;flex:none;width:min(560px,100%);background:#efe4c8;color:#2a2114;border-radius:6px 18px 6px 6px;padding:clamp(22px,4vw,34px);box-shadow:0 30px 80px #0009,inset 0 0 60px #c9b48a66;transition:transform .9s cubic-bezier(.6,-.2,.7,1)}
+.gate.open .folder{transform:translateY(-120vh) rotate(-6deg)}
+.folder::before{content:"";position:absolute;top:-16px;left:28px;width:150px;height:18px;background:#e2d3ae;border-radius:8px 8px 0 0}
+.cote{font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#7a5f30;text-transform:uppercase;border-bottom:1px dashed #b59c6c;padding-bottom:10px;margin:0 0 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.folder h2{font:700 clamp(22px,4vw,30px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 12px;color:#5a1420}
+.folder p{margin:0 0 12px}
+.folder .riddle{font:500 16px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#f8f1de;border-left:4px solid #c8243c;padding:12px 14px;border-radius:4px}
+.codebox{display:flex;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
+.codebox input{font:700 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;width:9.2ch;padding:10px 4px 10px 18px;border:2px solid #7a5f30;border-radius:10px;background:#fffaf0;color:#2a2114;text-align:center}
+.codebox input.word{font:700 22px Figtree,sans-serif;letter-spacing:.02em;width:12ch;padding:12px 14px;text-align:left}
+.quiz .qt{font:800 12px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7a5f30;margin:4px 0 6px;display:flex;justify-content:space-between}
+.quiz .qq{font-weight:600;margin:0 0 12px}
+.quiz .opts{display:grid;gap:8px}
+.quiz .opts button{font:500 15px/1.35 Figtree,sans-serif;text-align:left;padding:11px 14px;border:2px solid #b59c6c;border-radius:10px;background:#fffaf0;color:#2a2114;cursor:pointer;min-height:46px;display:flex;gap:10px}
+.quiz .opts button b{color:#5a1420}
+.quiz .opts button:hover{border-color:#5a1420}
+.quiz .opts button.no{border-color:#c8243c;background:#fbe3df;opacity:.6}
+.quiz .opts button.yes{border-color:#1f6b45;background:#dff3e6}
+.quiz .call{font:700 14px Figtree,sans-serif;border:2px dashed #5a1420;color:#5a1420;background:transparent;border-radius:999px;padding:8px 14px;margin:0 0 12px;cursor:pointer;min-height:40px}
+.quiz .call.live{border-style:solid;background:#5a1420;color:#fff6dc;animation:ring .5s 3}
+.quiz .call.used{border:0;padding:0;opacity:.6;cursor:default;min-height:0}
+@keyframes ring{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.quiz .dots{display:flex;gap:6px}.quiz .dots i{width:9px;height:9px;border-radius:50%;background:#d8c7a0;display:inline-block}.quiz .dots i.on{background:#1f6b45}
+.codebox input:focus{outline:3px solid #f2b632;outline-offset:2px}
+.codebox .btn{background:#5a1420;color:#fff6dc}
+.gmsg{min-height:1.6em;font-weight:600;color:#8a2a1c}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.stamp{position:absolute;right:22px;bottom:70px;font:700 22px Georgia,serif;color:#c8243c;border:4px solid #c8243c;border-radius:8px;padding:4px 12px;transform:rotate(-12deg) scale(1.6);opacity:0;pointer-events:none;mix-blend-mode:multiply}
+.stamp.on{animation:stp .45s cubic-bezier(.3,1.6,.6,1) forwards}
+@keyframes stp{to{transform:rotate(-12deg) scale(1);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.folder,.gate{transition:none}.stamp.on{animation:none;opacity:.9;transform:rotate(-12deg)}}
+</style>
+</head><body>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="folder" id="folder">
+    <p class="cote"><span>Carton 1914-1921 · <b id="piece">Pièce 1/2</b></span><span>Communicable : P. Chancerel</span></p>
+    <h2 id="gt">Dossier scellé</h2>
+    <p>Pierre, ce carton contient ton cadeau. Il est fermé par trois scellés. Un archiviste de la Grande Guerre devrait s'en sortir.</p>
+    <p class="riddle" id="riddle"></p>
+    <div class="quiz" id="quiz" hidden></div>
+    <form class="codebox" id="gform" autocomplete="off"><input id="gcode" inputmode="numeric" maxlength="4" aria-label="Code à quatre chiffres" placeholder="····"><button class="btn" type="submit" id="gbtn">Briser le scellé</button></form>
+    <p class="gmsg" id="gmsg" aria-live="polite"></p>
+    <div class="stamp" id="stamp">Déclassifié</div>
+  </div>
+</div>
+<div class="wrap">
+  <p class="kicker">Souvenir d’Annecy · pièce d’archive</p>
+  <h1>Pierre, <em>ton cadeau</em></h1>
+  <p class="lead">Une journée rien que pour toi et Marie. Trois vitraux, trois sorties. Touche chaque vitrail pour l'allumer, puis choisis celle qui te fait envie.</p>
+  <div class="grid">
+    <div class="fig" id="fig"><svg id="win" viewBox="0 0 600 720" role="group" aria-label="Le vitrail aux trois sorties"></svg><div class="hint" id="hint">Touche un vitrail</div></div>
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+  <p class="note">Tu peux allumer les trois vitraux avant de décider. Et rien n'est gravé dans le verre : tu pourras changer selon les dispos, on s'arrangera avec Marie.</p>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const OPTS=[
+ {id:"vitrail",kind:"Atelier · Basilique de Saint-Denis",title:"Fais ton propre vitrail",hue:["#c8243c","#f2b632","#2f5bd8","#1f9d6b"],
+  text:"On découvre les vitraux de la basilique, du XIIe au XXe siècle : comment on les fabrique, ce qu'ils racontent, pourquoi ces couleurs. Puis en atelier, tu fabriques ton propre petit vitrail avec la technique Tiffany.",
+  facts:[["📅","Dimanche 20 décembre 2026"],["🕝","De 14 h 30 à 16 h 30"],["📍","Basilique cathédrale de Saint-Denis"],["🛠️","Tu coupes le verre, tu sertis au cuivre et tu soudes à l'étain"]],
+  dates:null,icon:"rose"},
+ {id:"paiva",kind:"Visite guidée · Champs-Élysées",title:"L'Hôtel de la Païva",hue:["#f2b632","#1f9d6b","#c8243c","#7a3fd0"],
+  text:"Un palais du Second Empire caché sur les Champs-Élysées, presque jamais ouvert au public. Un escalier tout en onyx, une salle de bain mauresque, et l'histoire incroyable de la marquise de la Païva.",
+  facts:[["⏱️","1 h 30 de visite guidée"],["📍","Hôtel de la Païva, avenue des Champs-Élysées, Paris 8e"],["🪜","L'escalier en onyx massif et la salle de bain mauresque"]],
+  dates:["Dim. 17 janvier · 12 h","Dim. 7 février · 10 h","Dim. 14 février · 11 h","Dim. 21 février · 11 h"],icon:"stair"},
+ {id:"versailles",kind:"Visite guidée · Château de Versailles",title:"Les petits métiers à la Cour",hue:["#2f5bd8","#f2b632","#7a3fd0","#c8243c"],
+  text:"Derrière les rois et la galerie des Glaces (oui, celle du 28 juin 1919), des centaines de gens travaillaient dans l'ombre : garçon bleu, valet de chambre, maçon, blanchisseuse… Qui étaient ces « gens du château », et comment faisaient-ils tourner Versailles ?",
+  facts:[["⏱️","1 h 30 de visite guidée"],["📍","Château de Versailles"],["🧺","Les coulisses du château, côté domestiques"],["📅","Date à choisir ensemble"]],
+  dates:null,icon:"crown"}
+];
+const $=id=>document.getElementById(id),svg=$("win"),card=$("card");
+let lit=new Set(),current=null,chosen=null;
+try{chosen=localStorage.getItem("pierre-choice")}catch{}
+
+/* ---------- the window ---------- */
+const W=600,H=720,top=150,base=660,lanW=150,gap=30,x0=(W-3*lanW-2*gap)/2;
+const arch=(x,w,y)=>`M${x} ${base} V${y+w*.6} Q${x} ${y} ${x+w/2} ${y-w*.35} Q${x+w} ${y} ${x+w} ${y+w*.6} V${base} Z`;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function panes(x,w,y,cols){let out="";const nx=4,ny=9,cw=w/nx,ch=(base-(y-w*.35))/ny,y0=y-w*.35;
+  const pt=[];for(let j=0;j<=ny;j++){pt[j]=[];for(let i=0;i<=nx;i++){const jx=(i>0&&i<nx)?(rnd()-.5)*cw*.5:0,jy=(j>0&&j<ny)?(rnd()-.5)*ch*.5:0;pt[j][i]=[x+i*cw+jx,y0+j*ch+jy]}}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=pt[j][i],b=pt[j][i+1],c=pt[j+1][i+1],d=pt[j+1][i];const col=cols[(rnd()*cols.length)|0];
+    out+=`<path d="M${a} L${b} L${c} L${d}Z" fill="${col}" fill-opacity="${.75+rnd()*.25}" stroke="var(--lead)" stroke-width="3.5"/>`}
+  return out}
+function icon(kind,cx,cy){
+  if(kind==="rose"){let s="";for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=`<ellipse cx="${cx+Math.cos(a)*24}" cy="${cy+Math.sin(a)*24}" rx="16" ry="9" transform="rotate(${k*45} ${cx+Math.cos(a)*24} ${cy+Math.sin(a)*24})" fill="#fff6dc" stroke="var(--lead)" stroke-width="3"/>`}
+    return s+`<circle cx="${cx}" cy="${cy}" r="14" fill="#f2b632" stroke="var(--lead)" stroke-width="3"/>`}
+  if(kind==="stair"){let s=`<rect x="${cx-40}" y="${cy-46}" width="80" height="92" rx="6" fill="#fff6dc" stroke="var(--lead)" stroke-width="3"/>`;
+    for(let k=0;k<5;k++)s+=`<rect x="${cx-34+k*8}" y="${cy+30-k*16}" width="${68-k*8}" height="12" fill="#e9c98a" stroke="var(--lead)" stroke-width="2"/>`;
+    return s+`<circle cx="${cx}" cy="${cy-56}" r="9" fill="#f2b632" stroke="var(--lead)" stroke-width="3"/>`}
+  if(kind==="crown"){return `<path d="M${cx-44} ${cy+26} L${cx-48} ${cy-24} L${cx-22} ${cy} L${cx} ${cy-40} L${cx+22} ${cy} L${cx+48} ${cy-24} L${cx+44} ${cy+26}Z" fill="#f2b632" stroke="var(--lead)" stroke-width="3" stroke-linejoin="round"/><rect x="${cx-46}" y="${cy+26}" width="92" height="14" rx="3" fill="#e9c98a" stroke="var(--lead)" stroke-width="3"/>`+[[-48,-24],[0,-40],[48,-24]].map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy-6}" r="7" fill="#c8243c" stroke="var(--lead)" stroke-width="2.5"/>`).join("")+`<circle cx="${cx}" cy="${cy+33}" r="4" fill="#2f5bd8"/>`}
+  return `<circle cx="${cx}" cy="${cy}" r="40" fill="#fff6dc" stroke="var(--lead)" stroke-width="3"/><text x="${cx}" y="${cy+18}" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="700" fill="#2f5bd8">?</text>`}
+function drawWindow(){
+  let defs="<defs>",body="";
+  // stone surround
+  body+=`<path d="M${x0-34} ${base+30} V${top+40} Q${x0-34} ${top-120} ${W/2} ${top-150} Q${W-x0+34} ${top-120} ${W-x0+34} ${top+40} V${base+30} Z" fill="#123024" stroke="#2f5646" stroke-width="2"/>`;
+  // rose window above
+  body+=`<g opacity=".9">`;for(let k=0;k<12;k++){const a=k*Math.PI/6;body+=`<circle cx="${W/2+Math.cos(a)*30}" cy="${top-60+Math.sin(a)*30}" r="13" fill="${["#c8243c","#2f5bd8","#f2b632"][k%3]}" fill-opacity=".55" stroke="var(--lead)" stroke-width="3"/>`}
+  body+=`<circle cx="${W/2}" cy="${top-60}" r="12" fill="#f2b632" stroke="var(--lead)" stroke-width="3"/></g>`;
+  OPTS.forEach((o,i)=>{const x=x0+i*(lanW+gap),y=top+40;const d=arch(x,lanW,y);
+    defs+=`<clipPath id="c${i}"><path d="${d}"/></clipPath><radialGradient id="h${i}"><stop offset="0" stop-color="${o.hue[1]}" stop-opacity=".9"/><stop offset="1" stop-color="${o.hue[1]}" stop-opacity="0"/></radialGradient>`;
+    body+=`<g class="lancet${o.locked?" locked":""}" data-i="${i}" tabindex="0" role="button" aria-label="${o.locked?"Vitrail pas encore allumé":"Allumer : "+o.title}">
+      <ellipse class="halo" cx="${x+lanW/2}" cy="${(y+base)/2}" rx="${lanW*1.1}" ry="${(base-y)*.75}" fill="url(#h${i})"/>
+      <g class="glass" clip-path="url(#c${i})">${panes(x,lanW,y,o.hue)}${icon(o.icon,x+lanW/2,(y+base)/2-10)}</g>
+      <path class="frame" d="${d}" fill="none" stroke="#41705c" stroke-width="8"/></g>`});
+  // sill
+  body+=`<rect x="${x0-44}" y="${base+30}" width="${W-2*x0+88}" height="18" rx="4" fill="#2f5646"/>`;
+  svg.innerHTML=defs+"</defs>"+body;
+  svg.querySelectorAll(".lancet").forEach(g=>{const go=()=>light(+g.dataset.i);g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+}
+function paintLancets(){svg.querySelectorAll(".lancet").forEach(g=>{const i=+g.dataset.i,o=OPTS[i];g.classList.toggle("lit",lit.has(i));g.classList.toggle("sel",chosen===o.id)});
+  $("hint").textContent=chosen?"":lit.size?"":"Touche un vitrail"}
+
+/* ---------- the card ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function tabs(){return `<div class="tabs">${OPTS.map((o,i)=>`<button data-t="${i}" aria-pressed="${current===i}" ${o.locked?"disabled":""}>${i+1}. ${esc(o.locked?"Bientôt":o.title)}</button>`).join("")}</div>`}
+function render(){
+  if(chosen){const o=OPTS.find(x=>x.id===chosen);if(o){card.innerHTML=`<p class="kind">C'est décidé</p><h2>Bon choix, Pierre !</h2>
+    <div class="ticket"><small>BON POUR UNE JOURNÉE AVEC MARIE</small><h3>${esc(o.title)}</h3>
+    ${o.facts.slice(0,3).map(f=>`<p>${f[0]} ${esc(f[1])}</p>`).join("")}${o.dates?`<p>📅 On choisit la date ensemble : ${o.dates.map(esc).join(", ")}</p>`:""}</div>
+    <p style="margin-top:16px">Fais une capture et envoie-la à Antoine : il s'occupe de réserver. Pas de stress, tu pourras changer selon les dispos, on s'arrangera avec Marie.</p><div class="row"><button class="btn ghost" id="undo">Finalement, je change d'avis</button></div>`;
+    $("undo").onclick=()=>{chosen=null;save();paintLancets();render()};return}}
+  if(current===null){card.innerHTML=`<div class="empty"><strong>Trois vitraux sont éteints.</strong>Chacun cache une sortie avec Marie. Touche le premier pour commencer.</div>`;return}
+  const o=OPTS[current];
+  card.innerHTML=tabs()+`<p class="kind">${esc(o.kind)}</p><h2>${esc(o.title)}</h2><p>${esc(o.text)}</p>
+   <ul class="facts">${o.facts.map(f=>`<li><span aria-hidden="true">${f[0]}</span><span>${esc(f[1])}</span></li>`).join("")}</ul>
+   ${o.dates?`<p><b>Les dates possibles</b></p><div class="dates">${o.dates.map(d=>`<span>${esc(d)}</span>`).join("")}</div>`:""}
+   ${o.locked?"":`<div class="row" id="act"><button class="btn" id="pick">Je choisis celui-là</button></div>`}`;
+  card.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>light(+b.dataset.t));
+  const p=$("pick");if(p)p.onclick=()=>{$("act").innerHTML=`<button class="btn" id="yes">Oui, c'est mon choix</button><button class="btn ghost" id="no">Je regarde encore</button>`;
+    $("yes").onclick=()=>{chosen=o.id;save();paintLancets();render();confetti()};$("no").onclick=render};
+}
+function light(i){if(OPTS[i].locked){current=i;lit.add(i);paintLancets();render();return}current=i;lit.add(i);paintLancets();render()}
+function save(){try{chosen?localStorage.setItem("pierre-choice",chosen):localStorage.removeItem("pierre-choice")}catch{}}
+
+/* ---------- confetti of glass ---------- */
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const f=$("fx"),c=f.getContext("2d"),w=f.width=innerWidth,h=f.height=innerHeight;
+  const cols=["#c8243c","#2f5bd8","#f2b632","#1f9d6b","#fff6dc"],P=Array.from({length:120},()=>({x:w/2,y:h*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:6+Math.random()*8,c:cols[(Math.random()*5)|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));const t0=performance.now();
+  (function fr(t){c.clearRect(0,0,w,h);for(const p of P){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.beginPath();c.moveTo(0,-p.s/2);c.lineTo(p.s/2,p.s/3);c.lineTo(-p.s/2,p.s/3);c.fill();c.restore()}if(t-t0<3000)requestAnimationFrame(fr);else c.clearRect(0,0,w,h)})(t0)}
+
+/* ---------- archive gate: two seals. Codes are only stored as hashes; riddles use Pierre's own work. ---------- */
+const SEALS=[
+ {h:["6bc55d9a19a0c98f7ec58ca17d10499aad55065cfea96f38bcd11b759b924b7b", "7adeb3e2643a3997fb91a7487f09733f068308e22e6d8761bd1e3f5180218574", "526c36de008b844f6c762ab23e36f966ebd62182c2336adfa22160b9f2d595c1", "46e05d39f8c2ceaf44382f5b4f11c82fa9dacb3b8089ad04acb8624b3e9c2696", "b4293466b9f641f8560833cf166260ea7ba561d6f50e5a600b0d83363edbbd41", "aa3f191c1d1f75f10b6d2b8e142cc0ea7f3b6bfc1ac43e27f1e10addf7d24f0c", "e22ef5109646c975dbb813e1cda0e1d6b4fcd0465f8b0302aaceb4465fb360b3", "6bba6fa7ba38725dca9e4baec104fd81fc9a3500c913a5626ac9313c48831f3e", "0ec17b0894d33f737bac7d2f105304dc883d5613ae4e7b9081bc4c63d53a8f3d", "9bdac8d86d4b629022465630e397caac264877d5dc686810d20eb93492612f86", "0c3b124890e5ee541d40ff0c1c9a3983eab2e37e24e9eef12bbb38f00b2a1b63", "f3f586a17fd1e77970f986ec29c3d9f326abca054edb9961ce9e846c5218b845"],
+  q:"Scellé n° 1 · Vincennes.<br>Il n'en reste qu'un exemplaire au monde, rangé dans un coffre du château de Vincennes. Pour son centenaire, tu l'as sorti et montré au public.<br>Six signatures au bas de sa dernière page. À quelle heure ont-elles été posées ?",
+  hints:["Raté. Attention : on ne demande pas l'heure où les canons se taisent.","Indice : dans le wagon, en forêt de Compiègne, bien avant le lever du jour.","Dernier indice : entre 5 h et 5 h 30. Les heures, puis les minutes."]},
+ {h:["2cfaa5b14e13f64dc8fb01a843717bfa24ba86c075634ebec4dc25f009c9fc90","05873d23074010287b2493a127b1d3dc3e5936003af824d9348518f09dd69bbb"],word:true,
+  q:"Scellé n° 2 · Le charbon.<br>Ce n'est pas un hasard si tu es entré par la cheminée.<br>Je suis né d'une forêt engloutie, on m'appelle le pain noir de l'industrie. En 1918, on a noyé mes puits du Nord. Pour réparer, le traité signé dans la galerie des Glaces donne à la France les mines d'un bassin voisin, pour quinze ans.<br>Écris le nom de ce bassin.",
+  hints:["Raté. Cherche du côté des articles du traité de Versailles sur les mines.","Indice : un territoire confié à la Société des Nations jusqu'au plébiscite de 1935.","Dernier indice : sa capitale est une ville en « -bruck »."]}];
+const QUIZ=[{"t": "Question 1 · Très facile", "q": "Quelles sont les bornes chronologiques exactes de la thèse de doctorat de Pierre, dirigée par Michel Lescure ?", "o": ["1914-1918", "1914-1921", "1911-1919", "1915-1923"], "h": "8a933a00a741b7a8", "i": "Pensez à inclure non seulement les années de combat, mais aussi les premières années de l'après-guerre."}, {"t": "Question 2 · Facile", "q": "Dès l'été 1914, quel choc géographique majeur fragilise l'approvisionnement énergétique de la France et accroît sa dépendance envers l'étranger (notamment le pays de Galles) ?", "o": ["L'inondation accidentelle et la destruction des mines du Massif central.", "L'occupation et la perte des riches gisements du Nord et du Pas-de-Calais par l'avancée allemande.", "Un embargo total décrété par la marine britannique sur la Manche.", "La désertion massive des mineurs français vers les colonies."], "h": "4b1335210c760dda", "i": "Quelle région industrielle se trouve immédiatement coupée du reste du pays par la ligne de front en 1914 ?"}, {"t": "Question 3 · Intermédiaire", "q": "Créé en 1917 pour encadrer la production et l'importation du combustible, sous la tutelle de quel ministère le Bureau national des charbons (BNC) est-il placé ?", "o": ["Le ministère des Travaux publics", "Le ministère de l'Armement", "Le ministère de l'Intérieur", "Le ministère des Finances"], "h": "62a9faecf36542b9", "i": "Un ministère d'exception, créé spécialement pour fournir les usines de guerre et les armées en matériel."}, {"t": "Question 4 · Difficile", "q": "Quelle particularité administrative et financière caractérise la mise en place de la péréquation des prix et du ravitaillement en charbon ?", "o": ["Un vote unanime et détaillé du Parlement dès le premier budget de guerre de 1914.", "Un financement entier par un emprunt international garanti par l'or de la Banque d'Angleterre.", "Des financements hors budget, sans autorisation initiale du Parlement ni des Finances, animés par des hommes étrangers à la haute administration.", "Une gestion confiée à la seule Cour des comptes, pour une transparence fiscale immédiate."], "h": "06abcb9cbef1296d", "i": "Comment l'État en guerre a-t-il contourné la lourdeur des procédures parlementaires, avec des compétences venues de l'industrie ?"}, {"t": "Question 5 · Expert", "q": "Qui présidait le jury de sa soutenance, le 12 novembre 2012 à l'Université Paris Ouest Nanterre ?", "o": ["Michel Margairaz", "Jean-François Eck", "Gérard Chastagnaret", "Alain Beltran"], "h": "8046244f01411120", "i": "Un professeur émérite d'Aix-Marseille, spécialiste d'histoire économique et minière."}];
+let tries=0,step=0,qi=0;
+const gate=$("gate");
+function showSeal(){if(step===2){$("piece").textContent="Pièce 3/3";return showQuiz()}const S=SEALS[step],c=$("gcode");$("riddle").innerHTML=S.q;$("piece").textContent=`Pièce ${step+1}/3`;c.value="";tries=0;
+  c.classList.toggle("word",!!S.word);c.inputMode=S.word?"text":"numeric";c.maxLength=S.word?24:4;c.placeholder=S.word?"Le bassin…":"····";c.setAttribute("aria-label",S.word?"Nom du bassin":"Code à quatre chiffres")}
+const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ").replace(/^(la |le |l'|bassin (de la |de |du )?)/,"").replace(/[^a-z]/g,"");
+function openGate(){gate.classList.add("open");gate.setAttribute("aria-hidden","true");try{localStorage.setItem("pierre-open","1")}catch{}}
+try{if(localStorage.getItem("pierre-open")==="1")openGate()}catch{}
+showSeal();
+async function digest(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("gcode").addEventListener("input",e=>{if(!SEALS[step].word)e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+$("gform").addEventListener("submit",async e=>{e.preventDefault();const S=SEALS[step],m=$("gmsg");let v=$("gcode").value;
+  if(S.word){v=norm(v);if(!v){m.textContent="Écris un nom.";return}}else if(v.length!==4){m.textContent="Il faut quatre chiffres.";return}
+  const d=await digest("pierre|"+v);
+  if([].concat(S.h).includes(d)){m.style.color="#1f6b45";const late=step===0?(v==="0500"?" C'est l'heure inscrite sur le document ; en vrai, les plumes ont signé vers 5 h 15.":" Et sur le document, on a écrit 5 h pile."):"";
+    if(step<1){m.textContent="Premier scellé brisé."+late;step++;setTimeout(()=>{m.textContent="";m.style.color="";showSeal();$("gcode").focus()},late?3800:1200);return}
+    m.textContent="Deuxième scellé brisé. Le dernier est un quiz.";step=2;setTimeout(()=>{m.textContent="";m.style.color="";showSeal()},1300);return}
+  const H=SEALS[step].hints;m.textContent=H[Math.min(tries,H.length-1)];tries++;
+  const f=$("folder");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("gcode").select()});
+if(!gate.classList.contains("open"))setTimeout(()=>$("gcode").focus(),300);
+
+/* ---------- seal 3: Antoine's quiz on Pierre's thesis (answers kept as hash prefixes) ---------- */
+function win(){const m=$("gmsg");m.style.color="#1f6b45";m.textContent="Bravo ! Le carton s'ouvre…";$("stamp").classList.add("on");setTimeout(()=>{openGate();confetti()},1100)}
+let jokers=2;
+function phone(){return jokers<1?`<p class="call used">📞 Plus de joker</p>`:`<button type="button" class="call" id="call">📞 Appel à un ami (${jokers===2?"2 jokers":"dernier joker"})</button>`}
+function callFriend(){jokers--;let t=30;const c=$("call");c.disabled=true;c.classList.add("live");
+  const tick=()=>{c.textContent=t>0?`📞 Pierre a ${t} s pour souffler UNE réponse`:"📞 Raccrochez !";if(t-->0)setTimeout(tick,1000);else setTimeout(()=>{if(c.isConnected){c.outerHTML=phone();const n=$("call");if(n)n.onclick=callFriend}},1500)};tick()}
+function showQuiz(){$("gform").hidden=true;$("riddle").innerHTML="Scellé n° 3 · La soutenance.<br>Pierre, passe le téléphone à Marie. Ce cadeau est aussi le sien, alors c'est elle qui ouvre le dernier scellé : cinq questions sur ta thèse, de plus en plus dures. À chaque erreur, un indice.<br>Marie, Élise a le droit de t'aider. Et tu as deux jokers « appel à un ami » : l'ami, c'est Pierre.";
+  const q=QUIZ[qi],Z=$("quiz");Z.hidden=false;
+  Z.innerHTML=`${phone()}<p class="qt"><span>${q.t}</span><span class="dots">${QUIZ.map((_,k)=>`<i class="${k<qi?"on":""}"></i>`).join("")}</span></p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button type="button" data-k="${k}"><b>${"ABCD"[k]}</b><span>${o}</span></button>`).join("")}</div>`;
+  const cb=$("call");if(cb)cb.onclick=callFriend;
+  Z.querySelectorAll(".opts button").forEach(b=>b.onclick=async()=>{const L="ABCD"[b.dataset.k],m=$("gmsg");
+    if((await digest(`pierre|q${qi+1}|${L}`)).slice(0,16)===q.h){b.classList.add("yes");m.style.color="#1f6b45";m.textContent="Exact.";
+      setTimeout(()=>{m.textContent="";m.style.color="";if(++qi<QUIZ.length)showQuiz();else{Z.querySelectorAll(".opts button").forEach(x=>x.disabled=true);win()}},700);return}
+    b.classList.add("no");b.disabled=true;m.style.color="";m.textContent="Raté. Indice : "+q.i;
+    const f=$("folder");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")})}
+
+drawWindow();
+if(chosen){const k=OPTS.findIndex(o=>o.id===chosen);if(k>=0)lit.add(k)}
+paintLancets();render();
+}
+</script>
+</body></html>
