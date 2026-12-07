@@ -454,6 +454,7 @@ section.block { padding-block: clamp(72px, 10vw, 130px); }
 footer { background: var(--band); color: var(--band-soft); border-top: 1px solid var(--band-line); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 24px; font-size: 13.5px; }
 footer a { text-decoration: none; }
+footer .foot-links { display: flex; flex-wrap: wrap; gap: 20px; }
 footer a:hover { color: var(--band-ink); }
 
 
